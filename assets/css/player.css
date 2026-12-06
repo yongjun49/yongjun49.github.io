@@ -18,8 +18,11 @@ body.watch { background: #0b0b0b; }
 @keyframes kenburns { from { transform: scale(1.15); } to { transform: scale(1); } }
 @keyframes up { from { opacity: 0; transform: translateY(30px); } }
 
-.post { width: min(760px, 92%); margin: 0 auto; padding: 20px 0 45vh; font-size: 18px; line-height: 1.85; color: #d6d6d6; }
+.post { width: min(760px, 92%); margin: 0 auto; padding: 20px 0 40px; font-size: 18px; line-height: 1.85; color: #d6d6d6; }
 .post p { margin: 0 0 1.25em; }
+.comments { width: min(760px, 92%); margin: 0 auto; padding: 32px 0 45vh; border-top: 1px solid #262626; }
+.comments h3 { font-size: 20px; color: #fff; margin: 0 0 12px; }
+.comments .utterances { max-width: none; }
 .post h2 { position: relative; font-size: 28px; color: #fff; margin: 2.6em 0 .9em; padding-top: .6em; scroll-margin-top: 90px; }
 .post h2::before { content: ''; position: absolute; top: 0; left: 0; width: 46px; height: 4px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
 .post h2.seen::before { transform: none; }

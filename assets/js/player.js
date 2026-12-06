@@ -45,6 +45,12 @@ fetch(`posts/${post.id}.html`, { cache: "no-cache" }).then(r => r.text()).then(h
 });
 addEventListener('load', () => measure());
 
+// 댓글: utterances가 yongjun49/comment 저장소에 글마다 이슈(post-{id})를 만들어 저장한다
+const ut = document.createElement('script');
+Object.entries({ src: 'https://utteranc.es/client.js', repo: 'yongjun49/comment', 'issue-term': `post-${post.id}`, theme: 'github-dark', crossorigin: 'anonymous', async: '' })
+  .forEach(([k, v]) => ut.setAttribute(k, v));
+$('#comments').append(ut);
+
 const seenIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('seen')));
 const bar = $('#bar');
 bar.addEventListener('mousemove', e => {
