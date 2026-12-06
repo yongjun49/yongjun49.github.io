@@ -50,6 +50,10 @@ const ut = document.createElement('script');
 Object.entries({ src: 'https://utteranc.es/client.js', repo: 'yongjun49/comment', 'issue-term': `post-${post.id}`, theme: 'github-dark', crossorigin: 'anonymous', async: '' })
   .forEach(([k, v]) => ut.setAttribute(k, v));
 $('#comments').append(ut);
+// 위젯에는 삭제 버튼이 없어서, 이 글의 댓글 이슈로 보내 거기서 "..." 메뉴로 지우게 한다
+$('#cmEdit').href = `https://github.com/yongjun49/comment/issues?q=${encodeURIComponent(`"post-${post.id}" in:title`)}`;
+fetch(`https://api.github.com/search/issues?q=${encodeURIComponent(`repo:yongjun49/comment "post-${post.id}" in:title`)}`)
+  .then(r => r.json()).then(j => { const it = j.items?.find(i => i.title === `post-${post.id}`); if (it) $('#cmEdit').href = it.html_url; }).catch(() => {});
 
 const seenIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('seen')));
 const bar = $('#bar');
