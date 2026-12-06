@@ -1,0 +1,128 @@
+2025-12-07
+[출제] BOJ(백준) 34892번 헌혈 대전
+https://www.acmicpc.net/problem/34892
+수학, 확장 유클리드 호제법, 크래머 공식
+
+교내 대회 UOSPC에 출제한 문제이다.
+
+세 학교의 참가자 수 X, Y, Z의 합이 N이고 AX + BY + CZ = D, EX + FY + GZ = H가 성립할때 음이 아닌 정수 해가 하나인지 여러개인지 없는지 판별하는 문제이다.
+
+태그는 브루트포스로 달려 있는데 N이 10000이라 X를 고정하면 나머지가 정해지니까 O(N)으로도 풀 수 있다. 아래 코드는 수식으로 바로 푼 버전이다.
+
+문제 풀이 아이디어는 다음과 같다.
+
+Z = N - X - Y를 대입하면 미지수가 두개인 식 두개가 된다.
+
+(A-C)X + (B-C)Y = D - CN
+
+(E-G)X + (F-G)Y = H - GN
+
+① 행렬식이 0이 아니면 크래머 공식으로 해가 하나 나온다. 정수가 아니거나 X, Y, Z 중 음수가 있으면 답이 없다.
+
+② 행렬식이 0이면 두 식이 같은 직선이거나 평행하다. 평행하면 답이 없고 같은 직선이면 ax + by = c 꼴의 식 하나가 남는다.
+
+③ ax + by = c는 확장 유클리드 호제법으로 해 하나를 구하고 일반해를 X >= 0, Y >= 0, X + Y <= N 범위에 넣어서 정수해가 몇개인지 센다. 0개면 2, 1개면 0과 그 해, 2개 이상이면 1을 출력한다.
+
+a, b가 둘 다 0인 경우(식이 아무 정보도 안 주는 경우)도 따로 처리해야 된다.
+
+```cpp
+#include <iostream>
+#include <algorithm>
+#include <cmath>
+
+using namespace std;
+
+typedef long long ll;
+
+ll n_val;
+
+ll gcd(ll a, ll b) { return b ? gcd(b, a % b) : a; }
+
+ll exgcd(ll a, ll b, ll &x, ll &y) {
+    if (!b) { x = 1; y = 0; return a; }
+    ll g = exgcd(b, a % b, y, x);
+    y -= a / b * x;
+    return g;
+}
+ll ceildiv(ll a, ll b) {
+    if (b < 0) { a = -a; b = -b; }
+    return a / b + ((a % b > 0) ? 1 : ((a % b < 0) ? 0 : 0)); 
+}
+
+ll floordiv(ll a, ll b) {
+    if (b < 0) { a = -a; b = -b; }
+    return a / b - ((a % b < 0) ? 1 : 0);
+}
+
+void upd(ll &l, ll &r, ll m, ll v) {
+    if (m > 0) l = max(l, ceildiv(v, m));
+    else if (m < 0) r = min(r, floordiv(v, m));
+    else if (v > 0) l = r + 1; 
+}
+
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+
+    ll A, B, C, D, E, F, G, H;
+    if (!(cin >> n_val >> A >> B >> C >> D >> E >> F >> G >> H)) return 0;
+
+    ll a1 = A - C, b1 = B - C, c1 = D - C * n_val;
+    ll a2 = E - G, b2 = F - G, c2 = H - G * n_val;
+
+    ll det = a1 * b2 - a2 * b1;
+    ll dx = c1 * b2 - c2 * b1;
+    ll dy = a1 * c2 - a2 * c1;
+
+    if (det != 0) {
+        if (dx % det || dy % det) { cout << 2; return 0; }
+        ll x = dx / det;
+        ll y = dy / det;
+        if (x >= 0 && y >= 0 && x + y <= n_val) {
+            cout << "0\n" << x << " " << y << " " << n_val - x - y;
+        } else {
+            cout << 2;
+        }
+    } else {
+        if (dx != 0 || dy != 0) { cout << 2; return 0; }
+        
+        ll a = a1, b = b1, c = c1;
+        if (a == 0 && b == 0) { a = a2; b = b2; c = c2; }
+
+        if (a == 0 && b == 0) {
+            if (c != 0) cout << 2;
+            else if (n_val == 0) cout << "0\n0 0 0";
+            else cout << 1;
+            return 0;
+        }
+
+        ll x0, y0;
+        ll g = exgcd(abs(a), abs(b), x0, y0);
+        if (c % g) { cout << 2; return 0; }
+
+        if (a < 0) x0 = -x0;
+        if (b < 0) y0 = -y0;
+        
+        x0 *= c / g;
+        y0 *= c / g;
+
+        ll k_min = -4e18, k_max = 4e18;
+        ll ak = b / g, bk = -a / g;
+
+        upd(k_min, k_max, ak, -x0);
+        upd(k_min, k_max, bk, -y0);
+        upd(k_min, k_max, -(ak + bk), x0 + y0 - n_val);
+
+        if (k_min > k_max) cout << 2;
+        else if (k_min == k_max) {
+            ll x = x0 + k_min * ak;
+            ll y = y0 + k_min * bk;
+            cout << "0\n" << x << " " << y << " " << n_val - x - y;
+        } else {
+            cout << 1;
+        }
+    }
+    return 0;
+}```
+
+주의해야 될 점은 경우가 많다는 것이다. 행렬식이 0인지, 한 식이 0 = 0이 되는지, N이 0인지 등을 하나씩 다 챙겨야 된다. 대회에서 실수할만 한 곳을 일부러 많이 남겨둔 문제이다.

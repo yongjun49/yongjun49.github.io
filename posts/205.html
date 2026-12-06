@@ -1,0 +1,64 @@
+<p>그래프 + 정렬 + 강한 연결 요소</p>
+
+<p>환승연애(easy)와 같은 문제이고 N만 5000으로 커졌다. easy에서 답이 i에서 도달 가능한 정점의 개수라는 것까지는 구했으니 이걸 빠르게 구하는 게 목표이다.</p>
+
+<p>N^3 플로이드 워셜은 당연히 안되고 정점마다 DFS를 돌리는 것도 N^3이라 tle가 나온다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>토너먼트를 강한 연결 요소(SCC)로 묶으면 SCC들이 한 줄로 서는 성질이 있다. 위에 있는 SCC의 모든 정점이 아래 SCC의 모든 정점을 이긴다.</p>
+
+<p>그러면 i에서 도달 가능한 집합은 i가 속한 SCC와 그 아래 SCC 전부이다.</p>
+
+<p>여기서 각 정점이 이긴 횟수(점수)를 보자 위쪽 SCC의 정점은 아래쪽을 전부 이기니까 점수가 항상 더 크다. 즉 점수가 같은 정점은 같은 SCC에 있고 점수 오름차순으로 정렬하면 SCC가 아래에서부터 순서대로 나온다.</p>
+
+<p>그래서 점수 오름차순으로 정점을 보면서 아직 방문 안 한 정점이면 DFS로 방문 처리하고 방문한 정점 수를 누적한다. 점수가 같은 정점들을 다 처리한 시점의 누적값이 그 정점들의 답이다.</p>
+
+<p>DFS는 정점마다 한번씩만 들어가고 들어갈때 N칸을 보니까 전체 O(N^2)이다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int N,vis[5001],sum=0,sol[5001];
+char A[5001][5001];
+vector&lt;pair&lt;int,int&gt;&gt; v;
+char c;
+
+void func(int cur) {
+	vis[cur]=1,sum++;
+	for(int i=1;i&lt;=N;i++) if(A[cur][i]&amp;&amp;!vis[i]) func(i);
+}
+
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	cin&gt;&gt;N;
+	for(int i=1;i&lt;=N;i++) {
+		int cnt=0;
+		string row;
+		cin&gt;&gt;row;
+		for(int k=1;k&lt;=N;k++) {
+			c=row[k-1];
+			A[i][k]=c-&#x27;0&#x27;;
+			if(A[i][k]) cnt++;
+		}
+		v.push_back({cnt,i});
+	}
+	sort(v.begin(),v.end());
+	for(int i=0;i&lt;N;i++) {
+		if(!vis[v[i].second]) func(v[i].second);
+		if(i!=N-1&amp;&amp;v[i].first==v[i+1].first) continue;
+		for(int k=i;k&gt;=0;k--) {
+			if(v[k].first!=v[i].first) break;
+			sol[v[k].second]=sum;
+		}
+	}
+	for(int i=1;i&lt;=N;i++) cout&lt;&lt;sol[i]&lt;&lt;&quot; &quot;;
+	cout&lt;&lt;&quot;\n&quot;;
+}</code></pre>
+
+<p>주의해야 될 점은 입력이 N^2 = 2500만 글자라는 것이다. 한 글자씩 cin으로 받으면 느리니까 한 줄씩 string으로 받는 게 좋다. 메모리도 int로 잡으면 100MB가 넘으니 char 배열을 썼다.</p>
+
+<p>easy를 플로이드로 푼 사람이 hard에서 토너먼트 성질을 한번 더 생각하게 만들고 싶어서 두 버전으로 나눴다.</p>

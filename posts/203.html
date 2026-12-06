@@ -1,0 +1,45 @@
+<p><a href="https://www.acmicpc.net/problem/34898" target="_blank" rel="noopener">https://www.acmicpc.net/problem/34898</a></p>
+
+<p>dp + 배낭 문제 + 그리디 + 정렬</p>
+
+<p>교내 대회 UOSPC에 출제한 문제이다. 이번 대회에서 낸 문제 중 가장 어려운 문제이다.</p>
+
+<p>이루매 N마리가 있고 i번 이루매는 처음 크기 a, 하루에 b씩 자라며 사냥 비용은 c이다. 하루에 한 마리를 사냥하거나 쉴 수 있고 사냥하면 크기가 0이 됐다가 다시 자란다. 비용 M 이하로 사냥할 수 있는 크기 합의 최대값을 구하는 문제이다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>먼저 같은 이루매를 두번 사냥하는 경우를 생각해보자 d1일에 사냥하고 d2일에 또 사냥하면 얻는 크기는 (d1일까지 자란 것) + (d1 ~ d2 사이에 자란 것) 이다. 이건 d2일에 한번만 사냥한 것과 똑같고 비용만 두배다.</p>
+
+<p>즉 각 이루매는 최대 한번만 사냥하면 되고 사냥한다면 최대한 늦게 하는 게 이득이다.</p>
+
+<p>그러면 사냥할 이루매 k마리를 골랐을때 마지막 k일에 몰아서 사냥하면 된다. 어떤 순서로 배치할지는 자라는 속도 b가 큰 이루매일수록 늦게 잡는 게 이득이다. (두 마리의 날짜를 바꿔보면 b가 큰 쪽을 뒤로 보내는 게 손해가 아니다.)</p>
+
+<p>정리하면 b 내림차순으로 정렬한 뒤 배낭 dp를 하면 된다.</p>
+
+<p>dp[k][j] = k마리를 골랐고 비용 j를 썼을때의 최대값</p>
+
+<p>b가 큰 순서대로 보고 있으니 k번째로 고른 이루매는 N-k+1일에 사냥하게 되고 그때 크기는 a + b(N-k)이다.</p>
+
+<p>dp[k][j] = max(dp[k][j], dp[k-1][j-c] + a + b(N-k))</p>
+
+<p>시간 복잡도는 O(N^2 M)이다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int N,M,dp[101][10001],mx;
+
+int main() {
+	cin&gt;&gt;N&gt;&gt;M;
+    vector&lt;array&lt;int,3&gt;&gt; v(N);
+	for(auto &amp;i:v) cin&gt;&gt;i[1]&gt;&gt;i[0]&gt;&gt;i[2];
+	sort(v.begin(),v.end());
+	reverse(v.begin(),v.end());
+	for(auto [b,a,c]:v) for(int k=N;k&gt;0;k--) for(int j=c;j&lt;=M;j++) mx=max(mx,dp[k][j]=max(dp[k][j],dp[k-1][j-c]+a+b*(N-k)));
+	cout&lt;&lt;mx;
+}</code></pre>
+
+<p>주의해야 될 점은 몇마리를 골랐는지에 따라 사냥하는 날짜가 달라진다는 것이다. 그래서 일반적인 배낭 dp처럼 비용만 상태로 두면 안 되고 고른 개수까지 상태에 넣어야 된다.</p>
+
+<p>정렬로 순서를 고정하고 배낭 dp를 얹는 구조가 마음에 들어서 낸 문제이다.</p>

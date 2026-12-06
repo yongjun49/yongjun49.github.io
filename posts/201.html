@@ -1,0 +1,26 @@
+<p><a href="https://www.acmicpc.net/problem/34891" target="_blank" rel="noopener">https://www.acmicpc.net/problem/34891</a></p>
+
+<p>수학 + 사칙연산</p>
+
+<p>교내 대회 UOSPC에 출제한 문제이다.</p>
+
+<p>물건 N개를 크기 M인 박스에 담을때 필요한 박스의 최소 개수를 구하는 문제이다.</p>
+
+<p>N을 M으로 나눈 몫을 올림해주면 된다. 실수 나눗셈으로 올림을 하면 오차가 생길 수 있으니 (N+M-1)/M 으로 정수만 써서 계산하는 것을 추천한다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int N,M;
+
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cin&gt;&gt;N&gt;&gt;M;
+	cout&lt;&lt;(N+M-1)/M;
+}</code></pre>
+
+<p>주의해야 될 점은 N이 0일 수 있다는 것이다. 물건이 없으면 박스도 0개이다. (N+M-1)/M 은 이 경우도 0이 나온다.</p>
+
+<p>대회에서 누구나 하나는 풀 수 있게 넣은 문제이다.</p>
