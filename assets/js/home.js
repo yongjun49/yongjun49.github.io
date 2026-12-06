@@ -82,23 +82,33 @@ function card(p) {
       <div class="t">${p.tags.join('<i>•</i>')}</div>
     </div></a>`;
 }
-function row(id, title, list, cls = '') {
+function row(id, title, list, cls = '', more = '') {
   if (!list.length) return '';
-  return `<section class="row reveal ${cls}" id="${id}"><h2>${title}<span class="more">모두 보기 ›</span><span class="pager"></span></h2>
+  return `<section class="row reveal ${cls}" id="${id}"><h2>${title}${more ? `<a class="more" href="index.html?cat=${more}">모두 보기 ›</a>` : ''}<span class="pager"></span></h2>
     <div class="slider"><button class="arrow l">${ICON.left}</button><div class="track">${list.join('')}</div><button class="arrow r">${ICON.right}</button></div></section>`;
 }
+const CAT = new URLSearchParams(location.search).get('cat');  // 메뉴에서 고른 분류. 없으면 홈
+document.querySelectorAll('nav ul a').forEach(a => a.classList.toggle('on', (new URL(a.href).searchParams.get('cat') || null) === CAT));
+if (CAT) { document.querySelector('.billboard').remove(); document.body.classList.add('catpage'); document.title = `${CAT} - 4LUV`; }
 function render(qs = '') {
+  if (CAT) {
+    const mine = store.get('mine', []);
+    const list = POSTS.filter(p => (CAT === '북마크' ? mine.includes(p.id) : CAT === '전체' || p.cat === CAT) && (!qs || (p.title + p.sub + p.tags.join()).toLowerCase().includes(qs.toLowerCase())));
+    $('#rows').innerHTML = `<section class="cat"><h1>${CAT === '전체' ? '전체 글' : CAT}</h1><p class="cnt">글 ${list.length}개</p>` +
+      (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<p class="empty">${CAT === '북마크' ? '북마크한 글이 없습니다. 카드에 마우스를 올리고 + 를 누르면 여기에 모입니다.' : '아직 글이 없습니다.'}</p>`) + '</section>';
+    return;
+  }
   const f = POSTS.filter(p => !qs || (p.title + p.sub + p.tags.join()).toLowerCase().includes(qs.toLowerCase()));
   const prog = store.get('prog', {}), mine = store.get('mine', []);
   const byDate = [...f].sort((a, b) => b.date.localeCompare(a.date));
   $('#rows').innerHTML = qs ? row('r', `"${qs}" 검색 결과`, f.map(card)) : [
     row('row-cont', '이어서 읽기', f.filter(p => prog[p.id] && prog[p.id] < 98).map(card)),
-    row('row-new', '최근 글', byDate.map(card)),
+    row('row-new', '최근 글', byDate.map(card), '', '전체'),
     typeof statsSection === 'function' ? statsSection() : '',
-    row('row-algo', '알고리즘', f.filter(p => p.cat === '알고리즘').map(card)),
-    row('row-dev', '개발', f.filter(p => p.cat === '개발').map(card)),
-    row('row-life', '일상', f.filter(p => p.cat === '일상').map(card)),
-    row('row-mine', '북마크', f.filter(p => mine.includes(p.id)).map(card)),
+    row('row-algo', '알고리즘', f.filter(p => p.cat === '알고리즘').map(card), '', '알고리즘'),
+    row('row-dev', '개발', f.filter(p => p.cat === '개발').map(card), '', '개발'),
+    row('row-life', '일상', f.filter(p => p.cat === '일상').map(card), '', '일상'),
+    row('row-mine', '북마크', f.filter(p => mine.includes(p.id)).map(card), '', '북마크'),
   ].join('');
   document.querySelectorAll('.slider').forEach(sl => {
     const tr = sl.querySelector('.track'), pg = sl.parentElement.querySelector('.pager');
