@@ -10,14 +10,14 @@
 <p data-ke-size="size16">구간의 길이가 1~N일 때의 부분 문자열의 개수를 차례대로 구할 것이다.</p>
 
 <p data-ke-size="size16">우선은 길이가 1일 때는 항상 개수가 1이므로 (0&lt;=i&lt;N) dp[i][i]=1로 초기화한다.</p>
-<p data-ke-size="size16">다음으로 길이가 2일 때는 <span style="color: #333333; text-align: start;"><span>&nbsp;</span>(0&lt;=i&lt;N-1) dp[i][i+1]을 두 문자가 같으면 3, 아니면 2로 초기화 한다.</span></p>
+<p data-ke-size="size16">다음으로 길이가 2일 때는 <span style="text-align: start;"><span>&nbsp;</span>(0&lt;=i&lt;N-1) dp[i][i+1]을 두 문자가 같으면 3, 아니면 2로 초기화 한다.</span></p>
 <p data-ke-size="size16">길이가 3일 때부터는 두가지 상황에 따라 다음과 같은 서로 다른 점화식을 적용할 수 있다.&nbsp;</p>
 
-<p data-ke-size="size16"><span style="color: #333333; text-align: start;">i번 문자와 j번 문자가 다른 경우:<span>&nbsp;</span></span>dp[i][j]=dp[i+1][j]+dp[i][j-1]-dp[i+1][j-1];</p>
+<p data-ke-size="size16"><span style="text-align: start;">i번 문자와 j번 문자가 다른 경우:<span>&nbsp;</span></span>dp[i][j]=dp[i+1][j]+dp[i][j-1]-dp[i+1][j-1];</p>
 <p data-ke-size="size16">i번 문자와 j번 문자가 같은 경우: dp[i][j]=dp[i+1][j]+dp[i][j-1]+1;</p>
 
 <p data-ke-size="size16">i번 문자와 j번 문자가 다른 경우에는&nbsp; dp[i+1][j]+dp[i][j-1]에서 dp[i+1][j-1]부분이 겹치므로 빼주는 것이다.</p>
-<p data-ke-size="size16">i번 문자와 j번 문자가 같은 경우에는&nbsp; <span style="color: #333333; text-align: start;">dp[i+1][j]+dp[i][j-1]에서<span>&nbsp;</span></span>dp[i+1][j-1]부분이 겹치는 것은 같으나 dp[i+1][j-1]에서 만든 팰린드롬 부분 문자열에 i번 문자와 j번 문자를 더해 똑같은 개수만큼의 팰린드롬 부분 문자열을 추가로 만들어 줄 수 있으니 뺄 필요가 없고, 추가로 i번 문자와 j번 문자만으로 하나의 팰린드롬을 더 만들 수 있으니 1을 더해주는 것이다.</p>
+<p data-ke-size="size16">i번 문자와 j번 문자가 같은 경우에는&nbsp; <span style="text-align: start;">dp[i+1][j]+dp[i][j-1]에서<span>&nbsp;</span></span>dp[i+1][j-1]부분이 겹치는 것은 같으나 dp[i+1][j-1]에서 만든 팰린드롬 부분 문자열에 i번 문자와 j번 문자를 더해 똑같은 개수만큼의 팰린드롬 부분 문자열을 추가로 만들어 줄 수 있으니 뺄 필요가 없고, 추가로 i번 문자와 j번 문자만으로 하나의 팰린드롬을 더 만들 수 있으니 1을 더해주는 것이다.</p>
 
 <p data-ke-size="size16">Large문제에서 small과 다르게 주의할 점은 i번 문자와 j문자가 다를 때 마이너스를 하다보니 가끔 음수가 되어 모듈러 연산이 이상하게 될 수 있다는 점이다. 따라서 연산 전 MOD값 만큼 더해주는 모듈러 연산을 해주면 AC를 받는 것이 가능하다.</p>
 

@@ -44,6 +44,15 @@ for n in range(1, 60):
     body = re.sub(r'<figure[^>]*data-ke-type="opengraph".*?</figure>', '', body, flags=re.S)  # 링크 미리보기 카드
     body = re.sub(r'<p[^>]*>(\s|&nbsp;|<br\s*/?>)*</p>', '', body)  # 빈 줄용 빈 문단 (간격은 CSS가 줌)
     body = re.sub(r'<p[^>]*>\s*(https?://[^<\s]+)\s*</p>', r'<p><a href="\1">\1</a></p>', body)  # 맨 위 문제 링크
+    # 티스토리의 흰 배경용 글자색, 형광펜은 어두운 화면에서 안 보이므로 지운다. 표 칸 강조색만 남기고 글자를 검게.
+    def restyle(m):
+        tag, st = m[1], m[2]
+        st = re.sub(r'(?<![-\w])color:\s*[^;"]+;?', '', st)
+        if tag in ('td', 'th'): st += ' color: #111;' if 'background-color' in st else ''
+        elif re.search(r'background(-color)?:\s*#f{3}(f{3})?', st, re.I): st = re.sub(r'background(-color)?:\s*[^;"]+;?', '', st)  # 흰 형광펜만 제거
+        elif 'background' in st: st += ' color: #111;'  # 표 안 강조색은 남기고 글자를 검게
+        return f'<{tag}{m[3]}style="{st.strip()}"'
+    body = re.sub(r'<(\w+)([^>]*?)\s?style="([^"]*)"', lambda m: restyle((None, m[1], m[3], m[2] + ' ')), body)
     text = html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<pre.*?</pre>', '', body, flags=re.S)))
     paras = [p for p in (html.unescape(re.sub(r'<[^>]+>', '', x)).strip() for x in re.findall(r'<p[^>]*>(.*?)</p>', body, re.S)) if p and not p.startswith('http')]
     open(os.path.join(ROOT, 'posts', f'{n}.html'), 'w', encoding='utf-8', newline='\n').write(body.strip() + '\n')

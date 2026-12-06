@@ -6,17 +6,17 @@
 
 <p data-ke-size="size16">i번째 나무를 심을 때의 k번째 나무로 인해 생기는 비용을 생각해보면 다음과 같이 세 가지 경우가 존재한다. (k&lt;i)</p>
 
-<p data-ke-size="size16"><span style="color: #222222; text-align: start;">① L(k)&gt;L(i)이면 비용은 L(k)-L(i) 증가</span></p>
-<p data-ke-size="size16"><span style="color: #222222; text-align: start;">② <span style="color: #222222; text-align: start;">L(k)&lt;L(i)이면 비용은 L(i)-L(k) 증가</span></span></p>
-<p data-ke-size="size16"><span style="color: #222222; text-align: start;">③ <span style="color: #222222; text-align: start;">L(k)=L(i)이면 비용은 0 증가</span></span></p>
+<p data-ke-size="size16"><span style="text-align: start;">① L(k)&gt;L(i)이면 비용은 L(k)-L(i) 증가</span></p>
+<p data-ke-size="size16"><span style="text-align: start;">② <span style="text-align: start;">L(k)&lt;L(i)이면 비용은 L(i)-L(k) 증가</span></span></p>
+<p data-ke-size="size16"><span style="text-align: start;">③ <span style="text-align: start;">L(k)=L(i)이면 비용은 0 증가</span></span></p>
 
-<p data-ke-size="size16"><span style="color: #222222; text-align: start;"> <span style="color: #222222; text-align: start;">①</span>에 해당하는 값들의 인덱스를 각각 a1, a2, a3, ... , an</span></p>
-<p data-ke-size="size16"><span style="color: #222222; text-align: start;"> <span style="color: #222222; text-align: start;">②</span></span><span style="color: #222222; text-align: start;">에 해당하는 값들의 인덱스를 각각 b1, b2, b3, ... , bm 이라고 한다면 </span>전체 비용의 계산식은 다음과 같다</p>
+<p data-ke-size="size16"><span style="text-align: start;"> <span style="text-align: start;">①</span>에 해당하는 값들의 인덱스를 각각 a1, a2, a3, ... , an</span></p>
+<p data-ke-size="size16"><span style="text-align: start;"> <span style="text-align: start;">②</span></span><span style="text-align: start;">에 해당하는 값들의 인덱스를 각각 b1, b2, b3, ... , bm 이라고 한다면 </span>전체 비용의 계산식은 다음과 같다</p>
 <p data-ke-size="size16">(a1 + a2 + ... + an) - i * n + i * m - (b1 + b2 + ... + bm)</p>
 
-<p data-ke-size="size16">따라서 나무가 존재하는 인덱스의 합과 나무의 개수를 저장하는 <span style="color: #333333; text-align: start;">구간 합 세그먼트 트리에 나무를 차례대로 업데이트 하면서 쿼리로 비용을 계산해준 뒤 곱하여 문제를 해결할 수 있다.</span></p>
+<p data-ke-size="size16">따라서 나무가 존재하는 인덱스의 합과 나무의 개수를 저장하는 <span style="text-align: start;">구간 합 세그먼트 트리에 나무를 차례대로 업데이트 하면서 쿼리로 비용을 계산해준 뒤 곱하여 문제를 해결할 수 있다.</span></p>
 
-<p data-ke-size="size16"><span style="color: #333333; text-align: start;">AC code</span></p>
+<p data-ke-size="size16"><span style="text-align: start;">AC code</span></p>
 <pre id="code_1707075489432" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 typedef long long ll;
@@ -115,6 +115,6 @@ int main()
 
 <p data-ke-size="size16">문제를 풀면서 실수할만 하다고 생각하는 점들이 꽤 있었는데 다음과 같다.</p>
 
-<p style="color: #333333; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">① 같은 위치에 여러 나무를 심는 것이 가능하다.</span></p>
-<p style="color: #333333; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">②<span> 나무 위치의 범위가 0<b>이상</b> 20만 <b>미만</b>이다.</span></span></p>
-<p style="color: #333333; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">③ 각 나무를 심을 때 비용값 자체는 long long 범위를 벗어나지 않지만 그대로 곱하면 오버플로우가 날 수 있으므로 나머지 연산을 한 뒤 비용들의 곱에 곱해줘야 된다.</span></p>
+<p style="text-align: start;" data-ke-size="size16"><span style="text-align: start;">① 같은 위치에 여러 나무를 심는 것이 가능하다.</span></p>
+<p style="text-align: start;" data-ke-size="size16"><span style="text-align: start;">②<span> 나무 위치의 범위가 0<b>이상</b> 20만 <b>미만</b>이다.</span></span></p>
+<p style="text-align: start;" data-ke-size="size16"><span style="text-align: start;">③ 각 나무를 심을 때 비용값 자체는 long long 범위를 벗어나지 않지만 그대로 곱하면 오버플로우가 날 수 있으므로 나머지 연산을 한 뒤 비용들의 곱에 곱해줘야 된다.</span></p>

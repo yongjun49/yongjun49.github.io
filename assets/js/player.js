@@ -36,7 +36,7 @@ function update() {
 }
 addEventListener('scroll', update, { passive: true });
 addEventListener('resize', measure);
-fetch(`posts/${post.id}.html`).then(r => r.text()).then(h => {
+fetch(`posts/${post.id}.html`, { cache: "no-cache" }).then(r => r.text()).then(h => {
   article.innerHTML = h;
   // 챕터: 제목 태그와 'AC code' 문단
   heads = [...article.querySelectorAll('h2, h3, p')].filter(e => e.tagName !== 'P' || e.textContent.trim() === 'AC code');

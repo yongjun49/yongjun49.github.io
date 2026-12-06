@@ -2,9 +2,9 @@
 
 <p data-ke-size="size16">문제를 읽어보면 최소 스패닝 트리 알고리즘으로 문제를 풀 수 있다는 것을 쉽게 떠올릴 수 있다.&nbsp;</p>
 
-<p data-ke-size="size16">다만 기존에 연결되어 있는 간선들이 존재하기 때문에 최소 스패닝 트리 알고리즘을 적용하기 전에 우선 이미 존재하는 간선들을 통해 노드를 union한 뒤 <span style="letter-spacing: 0px;">d</span><span style="background-color: #ffffff; color: #353638; text-align: left;">isjoin </span><span style="background-color: #ffffff; color: #353638; text-align: left;">set의 개수(즉, find를 했을 때 자기 자신이 부모인 노드의 개수)를 확인하고 그 수의 보다 하나 적은 개수만큼의 간선을 크루스칼 알고리즘을 통해 선택해주었다.</span></p>
+<p data-ke-size="size16">다만 기존에 연결되어 있는 간선들이 존재하기 때문에 최소 스패닝 트리 알고리즘을 적용하기 전에 우선 이미 존재하는 간선들을 통해 노드를 union한 뒤 <span style="letter-spacing: 0px;">d</span><span style="background-color: #ffffff;  text-align: left; color: #111;">isjoin </span><span style="background-color: #ffffff;  text-align: left; color: #111;">set의 개수(즉, find를 했을 때 자기 자신이 부모인 노드의 개수)를 확인하고 그 수의 보다 하나 적은 개수만큼의 간선을 크루스칼 알고리즘을 통해 선택해주었다.</span></p>
 
-<p data-ke-size="size16"><span style="color: #353638;"><span style="background-color: #ffffff;">AC code</span></span></p>
+<p data-ke-size="size16"><span style=""><span style="background-color: #ffffff; color: #111;">AC code</span></span></p>
 <pre id="code_1707145290900" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 int N,K,S,E,t,sol,cnt=-1;
