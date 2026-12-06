@@ -1,0 +1,62 @@
+<p><a href="https://codeforces.com/contest/2209/problem/C" target="_blank" rel="noopener">https://codeforces.com/contest/2209/problem/C</a></p>
+
+<p>인터랙티브 + 비둘기집 원리</p>
+
+<p>길이 2n인 배열에 1부터 n까지 한번씩 들어가 있고 나머지는 전부 0이다. 두 인덱스를 골라 값이 같은지 물어볼 수 있고 n+1번 안에 0이 있는 위치를 하나 찾아야 된다.</p>
+
+<p>값이 같다는 답이 나오면 둘 다 0이다. (1~n은 한번씩만 나오니까) 그래서 질의에서 1이 나오면 바로 끝이다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>① (1,2), (3,4), ... (2n-3, 2n-2) 이렇게 n-1개의 쌍을 물어본다. 어디서든 1이 나오면 끝이다.</p>
+
+<p>② 전부 0이 나왔다면 각 쌍에는 0이 최대 하나뿐이다. 0은 n개니까 마지막 두칸 {2n-1, 2n}에 0이 최소 하나는 있다.</p>
+
+<p>③ (1, 2n-1)과 (2, 2n-1)을 물어본다. 1이 나오면 끝이다.</p>
+
+<p>④ 둘 다 0이 나온 경우를 생각해보자 2n-1이 0이라면 1, 2는 둘 다 0이 아니고 그러면 쌍 (1,2)에 0이 없으니까 쌍들에 들어간 0은 n-2개 이하다. 즉 마지막 두칸이 둘 다 0이고 2n은 0이다. 2n-1이 0이 아니라면 당연히 2n이 0이다.</p>
+
+<p>어느 쪽이든 2n을 답하면 되고 질의는 정확히 n+1번이다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll T,N,M,K,t,A[200001];
+ 
+int main() {
+    cin&gt;&gt;T;
+    while(T--) {
+        cin&gt;&gt;N;
+        bool flag=0;
+        for(int i=2;i&lt;2*N;i+=2) {
+        	cout&lt;&lt;&quot;? &quot;&lt;&lt;i&lt;&lt;&quot; &quot;&lt;&lt;i-1&lt;&lt;&quot;\n&quot;;
+        	int t;
+        	cin&gt;&gt;t;
+        	if(t==1) {
+        		cout&lt;&lt;&quot;! &quot;&lt;&lt;i&lt;&lt;&quot;\n&quot;;
+        		flag=1;
+        		break;
+			}
+		}
+		if(flag) continue;
+		cout&lt;&lt;&quot;? 1 &quot;&lt;&lt;2*N-1&lt;&lt;&quot;\n&quot;;
+		cin&gt;&gt;M;
+		if(M==1) {
+			cout&lt;&lt;&quot;! 1\n&quot;;
+			continue;
+		}
+		else {
+			cout&lt;&lt;&quot;? 2 &quot;&lt;&lt;2*N-1&lt;&lt;&quot;\n&quot;;
+			cin&gt;&gt;M;
+			if(M==1) cout&lt;&lt;&quot;! 2\n&quot;;
+			else cout&lt;&lt;&quot;! &quot;&lt;&lt;2*N&lt;&lt;&quot;\n&quot;;
+		}
+    }
+    return 0;
+}</code></pre>
+
+<p>30분 걸렸다. 비둘기집을 마지막에 한번 더 쓰는 게 핵심이었다.</p>
+
+<p>주의해야 될 점은 flush이다 나는 cin.tie(0)을 안 써서 자동으로 flush가 됐는데 습관처럼 cin.tie(0)을 넣으면 인터랙티브에서 바로 터진다.</p>

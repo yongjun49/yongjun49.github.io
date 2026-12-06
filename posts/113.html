@@ -1,0 +1,84 @@
+<p><a href="https://codeforces.com/contest/2274/problem/E" target="_blank" rel="noopener">https://codeforces.com/contest/2274/problem/E</a></p>
+
+<p>행렬 + 구현</p>
+
+<p>두 행렬 A, B가 있고 부분 행렬에서 행이나 열 하나에 같은 값을 더하는 연산을 할 수 있다. 쿼리로 부분 행렬이 B와 같아질 수 있는지 묻거나 A의 부분 행렬에 값을 더하는 업데이트가 들어온다.</p>
+
+<p>일단 하나의 행이나 열을 두번 이상 건드릴 필요가 없음은 자명하다. 그리고 쿼리가 2만 이하니까 쿼리당 N 시간에만 해결해도 될 거 같다.</p>
+
+<p>처음에는 A - B 행렬에서 각 열을 첫번째 값 기준 상대값으로 보고 전부 같은지 해싱으로 확인하는 걸 생각했는데 업데이트가 구간에 값을 더하는 거라 해싱을 유지하기가 어렵다. 레이지 세그를 쓰기도 애매하다.</p>
+
+<p>힌트를 받은 건 위 행에서 아래 행으로 갈 때의 증가량을 보라는 것이다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>C = A - B라고 하자 행에 h, 열에 w를 더해서 맞출 수 있다는 건 C[i][j] + h[i] + w[j] = 0이 되는 h, w가 있다는 뜻이다.</p>
+
+<p>여기서 D[i][j] = C[i][j] - C[i-1][j] (바로 윗값과의 차이)를 보면 열에 더한 값은 지워지고 행 차이만 남는다. 즉 부분 행렬 안의 각 가로줄마다 D 값이 전부 같으면 항상 가능하다.</p>
+
+<p>① Q: 각 행에서 구간 안의 D가 전부 같은지 보면 된다. 각 칸에서 같은 값이 오른쪽으로 어디까지 이어지는지 기록해두면 행마다 O(1)이다.</p>
+
+<p>② U: 부분 행렬 전체에 같은 값을 더하면 안쪽의 D는 안 변하고 경계에서만 변한다. 그래서 위쪽 경계 행과 아래쪽 경계 바로 아래 행만 다시 계산하면 되고 업데이트당 2N이다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ 
+ll N,M,K,A[1001][1001],B[1001][1001],r1,c1,r2,c2;
+ 
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int T;
+	cin&gt;&gt;T;
+	while(T--) {
+		cin&gt;&gt;N&gt;&gt;K;
+		for(int i=1;i&lt;=N;i++) for(int k=1;k&lt;=N;k++) cin&gt;&gt;A[i][k];
+		for(int i=1;i&lt;=N;i++) for(int k=1;k&lt;=N;k++) {
+			cin&gt;&gt;M;
+			A[i][k]-=M;	
+		}
+		for(int i=N;i&gt;0;i--) {
+			ll pre=N;
+			for(int k=N;k&gt;0;k--) {
+				if(i!=1) {
+					A[i][k]-=A[i-1][k];
+					if(A[i][k]!=A[i][pre]) pre=k;
+					B[i][k]=pre; 
+				}
+			}
+		}
+		while(K--) {
+			char c;
+			cin&gt;&gt;c&gt;&gt;r1&gt;&gt;c1&gt;&gt;r2&gt;&gt;c2;
+			if(c==&#x27;Q&#x27;) {
+				bool flag=1;
+				for(int i=r1+1;i&lt;=r2;i++) if(B[i][c1]&lt;c2) flag=0;
+				if(flag) cout&lt;&lt;&quot;YES\n&quot;;
+				else cout&lt;&lt;&quot;NO\n&quot;;
+			}
+			else {
+				cin&gt;&gt;M;
+				if(r1!=1) {
+					for(int i=c1;i&lt;=c2;i++) A[r1][i]+=M;
+					for(int i=N,pre=N;i&gt;=1;i--) {
+						if(A[r1][i]!=A[r1][pre]) pre=i;
+						B[r1][i]=pre;
+					}
+				}
+				if(r2!=N) {
+					for(int i=c1;i&lt;=c2;i++) A[r2+1][i]-=M;
+					for(int i=N,pre=N;i&gt;=1;i--) {
+						if(A[r2+1][i]!=A[r2+1][pre]) pre=i;
+						B[r2+1][i]=pre;	
+					}
+				}
+			}
+		}
+	}
+}</code></pre>
+
+<p>처음 제시한 관점(첫번째 값과 비교)과 왼쪽 칸이나 위 칸과 비교하는 관점이 결국 행과 열만 바뀐 같은 개념인 거 같은데 차이를 이웃끼리 잡아야 업데이트가 경계에서만 바뀐다는 게 핵심이었다.</p>

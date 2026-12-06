@@ -1,0 +1,62 @@
+<p><a href="https://codeforces.com/contest/2280/problem/E" target="_blank" rel="noopener">https://codeforces.com/contest/2280/problem/E</a></p>
+
+<p>그리디 + 투 포인터 + 수학</p>
+
+<p>배열에서 a[i] * a[j] &gt;= l 인 쌍이 하나도 없도록 원소를 1씩 줄이는 연산의 최소 횟수를 구하는 문제이다.</p>
+
+<p>모든 쌍이 위험하면 안 된다 했지만 결국 가장 큰 값 두개의 곱이 l 이상이 되지 않게 하면 된다.</p>
+
+<p>단순하게 생각하면 두가지 행동을 할 수 있다. 가장 큰 값을 내리거나 두번째로 큰 값을 내리는 것이다. 두번째로 큰 값을 내리다가 다른 값과 높이가 같아지면 그때부터는 같이 내려야 돼서 비용이 1씩 더 붙는다.</p>
+
+<p>처음에는 a와 b(a &lt; b)를 두고 a를 깎는 게 효과적인지 b를 깎는 게 효과적인지 비교하면서 시뮬레이션하는 방향으로 갔는데 a[i] 범위가 10^9라 정리가 잘 안됐다.</p>
+
+<p>결국 힌트를 조금 받았는데 두번째로 큰 값을 y로 고정하는 것이다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>두번째로 큰 값이 y라면 가장 큰 값은 y * x &lt; l 인 가장 큰 x까지만 허용된다. (x = (l-1)/y)</p>
+
+<p>비용은 (가장 큰 원소를 x까지 내리는 비용) + (나머지 원소 중 y보다 큰 것들을 y까지 내리는 비용)이고 뒤쪽은 sum(max(0, a[i] - y)) 이다.</p>
+
+<p>여기서 l 제약을 봐야 되는데 y는 두번째로 큰 값이니까 y * y &lt; l 이어야 된다. 즉 y는 sqrt(l) 이하다. (거의 다 알아내놓고 l 제약을 생각 안 했다.)</p>
+
+<p>그러면 y를 sqrt(l)부터 내려가면서 다 보면 된다. 정렬해놓고 y 이상인 구간의 합은 이분 탐색 + 누적합으로 구해도 되지만 y가 줄어드는 방향이니까 포인터를 한쪽으로만 옮겨가면 된다.</p>
+
+<p>y = 0까지 보면 하나만 남기고 전부 0으로 만드는 경우도 자연스럽게 계산된다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll N,M,K,A[500000];
+ 
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int T;
+	cin&gt;&gt;T;
+	while(T--) {
+		cin&gt;&gt;N&gt;&gt;K;
+		ll sol=LLONG_MAX,sum=0;
+		for(int i=0;i&lt;N;i++) cin&gt;&gt;A[i];
+		sort(A,A+N);
+		for(int i=min((ll)sqrt(K),A[N-2]),k=N-1;i&gt;0;i--) {
+			while(k&amp;&amp;A[k-1]&gt;=i) {
+				k--;
+				sum+=A[k];
+			}
+			ll tmp=sum-i*(N-1-k),d=K/i;
+			if(K%i==0) d--;
+			if(d&lt;i) continue;	
+			sol=min(sol,tmp+max(0LL,A[N-1]-d)); 
+		}
+		sol=min(sol,sum);
+		cout&lt;&lt;sol&lt;&lt;&quot;\n&quot;;
+	}
+}</code></pre>
+
+<p>주의해야 될 점은 sqrt가 실수 계산이라 딱 떨어지는 제곱수에서 y * y &gt;= l 이 될 수 있다는 것이다. 시작값을 잡을때 한번 걸러주는 게 좋다.</p>
+
+<p>사고 흐름 자체는 나쁘지 않았는데 마지막 제약 하나를 못 봐서 아쉬웠다.</p>

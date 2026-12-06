@@ -1,0 +1,55 @@
+<p><a href="https://codeforces.com/contest/2242/problem/B" target="_blank" rel="noopener">https://codeforces.com/contest/2242/problem/B</a></p>
+
+<p>누적합 + 그리디</p>
+
+<p>1, 2, 3으로만 이루어진 배열을 연속된 세 부분으로 나눌 수 있는지 판단하는 문제이다. 왼쪽 부분은 1의 개수가 2, 3의 개수 이상이어야 되고 가운데 부분은 1, 2의 개수가 3의 개수 이상이어야 된다. 오른쪽은 비어있지만 않으면 된다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>S1[i]를 앞에서 i개 중 1의 개수, S2[i]를 2의 개수라고 하자 왼쪽 부분을 [1, i], 가운데를 [i+1, j]라고 하면 조건은 다음과 같다.</p>
+
+<p>① 왼쪽: 2 * S1[i] &gt;= i</p>
+
+<p>② 가운데: 2 * ((S1[j] - S1[i]) + (S2[j] - S2[i])) &gt;= j - i</p>
+
+<p>가운데 조건은 i와 j가 섞여 있어서 나이브하게 보면 N^2이다. 그런데 식을 한쪽씩 몰아주면 2S1[j] + 2S2[j] - j &gt;= 2S1[i] + 2S2[i] - i 가 된다.</p>
+
+<p>즉 f(x) = 2S1[x] + 2S2[x] - x 라고 하면 f(j) &gt;= f(i)인 j가 i 뒤에 있는지만 보면 된다. (j는 N-1 이하여야 오른쪽이 비지 않는다.)</p>
+
+<p>그러면 i를 뒤에서부터 돌면서 f의 최대값을 들고 오면 한번에 판단이 가능하다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll T,N,m,A[200001],S1[200001],S2[200001];
+ 
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	cin&gt;&gt;T;
+	while(T--) {
+		cin&gt;&gt;N;
+		for(int i=1;i&lt;=N;i++) S1[i]=S2[i]=0;
+		for(int i=1;i&lt;=N;i++) {
+			cin&gt;&gt;A[i];
+			if(A[i]==1) S1[i]=1;
+			else if(A[i]==2) S2[i]=1;
+			S1[i]+=S1[i-1];	
+			S2[i]+=S2[i-1];
+		}
+		bool flag=0;
+		ll mx=2*S1[N-1]+2*S2[N-1]-(N-1);
+		for(int i=N-2;i&gt;=1;i--) {
+			if(2*S1[i]&gt;=i&amp;&amp;mx&gt;=2*S1[i]+2*S2[i]-i) flag=1;
+			mx=max(mx,2*S1[i]+2*S2[i]-i);
+		} 
+		if(flag) cout&lt;&lt;&quot;YES\n&quot;;
+		else cout&lt;&lt;&quot;NO\n&quot;;
+	}
+	
+}</code></pre>
+
+<p>B번 치고는 좀 무거운 느낌이었는데 15분 만에 풀었다. i와 j가 같이 들어간 식은 일단 한쪽씩 분리해보는 게 좋은 거 같다.</p>

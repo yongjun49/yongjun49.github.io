@@ -1,0 +1,82 @@
+<p><a href="https://codeforces.com/contest/2192/problem/D" target="_blank" rel="noopener">https://codeforces.com/contest/2192/problem/D</a></p>
+
+<p>트리 dp + 그리디</p>
+
+<p>루트가 r인 트리의 비용을 (값) * (r까지의 거리)의 합으로 정의한다. 모든 r에 대해서 r의 서브트리에서 간선 하나를 끊고 다른 곳에 붙이는 연산을 최대 한번 했을때 비용의 최대값을 구하는 문제이다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>S[u]를 u의 서브트리 값의 합이라고 하자 u를 떼서 v 밑에 붙이면 u 서브트리 전체의 깊이가 바뀌니까 이득은 S[u] * ((v의 깊이 + 1) - u의 깊이) 이다.</p>
+
+<p>당연히 v는 가장 깊은 곳이 좋다.</p>
+
+<p>r 기준으로 생각해보자 옮기는 경우는 두가지다.</p>
+
+<p>① r의 자식 c를 통째로 떼서 다른 자식 쪽의 가장 깊은 곳에 붙인다. 이득은 S[c] * (다른 자식 서브트리의 최대 깊이)</p>
+
+<p>② c의 서브트리 안에서 옮긴다. 이건 c를 루트로 했을때의 최선과 같으니 재귀로 이미 구해져 있다.</p>
+
+<p>그렇다면 c 서브트리 안의 깊은 정점 u를 c 밖으로 옮기는 경우는 왜 안 봐도 될까? u의 깊이가 2 이상이고 S[c] &gt;= S[u] 이니까 같은 곳에 c를 통째로 옮기는 게 항상 이득이 크다.</p>
+
+<p>즉 r의 답은 (원래 비용) + max(그동안의 증가량, 새 증가량)이다. 다른 자식의 최대 깊이는 자식들의 깊이 중 최대 두개를 들고 있으면 구할 수 있다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll T,N,M,K,A[200001],dep[200001],sol[200001],S[200001],PS[200001],mxin[200001];
+vector&lt;int&gt; grp[200001];
+ 
+void func(int cur,int par,int cnt) {
+	ll dmx=0,dsmx=0,mx=0;
+	S[cur]=A[cur];
+	PS[cur]=0;
+	for(auto i:grp[cur]) if(i!=par) {
+		func(i,cur,cnt+1);
+		S[cur]+=S[i];
+		PS[cur]+=PS[i]+S[i];
+		if(dmx&lt;dep[i]) {
+			dsmx=dmx;
+			dmx=dep[i];
+		}
+		else if(dsmx&lt;dep[i]) dsmx=dep[i];
+		mx=max(mxin[i],mx);
+	}
+	for(auto i:grp[cur]) if(i!=par) {
+		ll t;
+		if(dmx==dep[i]) t=dsmx;
+		else t=dmx;
+		mx=max(mx,S[i]*t);
+	}
+	sol[cur]=PS[cur]+mx;
+	mxin[cur]=mx;
+	dep[cur]=dmx+1;
+}
+ 
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+    cin&gt;&gt;T;
+    while(T--) {
+        cin&gt;&gt;N;
+        for(int i=1;i&lt;=N;i++) {
+        	cin&gt;&gt;A[i];
+        	grp[i].resize(0);
+		}
+		for(int i=1;i&lt;N;i++) {
+			cin&gt;&gt;M&gt;&gt;K;
+			grp[M].push_back(K);
+			grp[K].push_back(M);
+		}
+		func(1,0,0);
+		for(int i=1;i&lt;=N;i++) cout&lt;&lt;sol[i]&lt;&lt;&quot; &quot;;
+		cout&lt;&lt;&quot;\n&quot;;
+    }
+    return 0;
+}</code></pre>
+
+<p>40분 정도 걸렸다. 자식이 하나뿐일때는 다른 자식 깊이가 0이라 이득이 0으로 자동 처리된다.</p>
+
+<p>값의 합이 4 * 10^10, 깊이가 2 * 10^5 까지라 곱하면 int를 넘으니 long long을 써야 된다.</p>

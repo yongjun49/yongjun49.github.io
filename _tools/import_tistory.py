@@ -64,3 +64,6 @@ posts.sort(key=lambda p: (p['date'], p['id']), reverse=True)
 open(os.path.join(ROOT, 'assets', 'js', 'data.js'), 'w', encoding='utf-8', newline='\n').write(
     '// _tools/import_tistory.py 가 만든 글 목록 (본문은 posts/{id}.html)\nconst POSTS = ' + json.dumps(posts, ensure_ascii=False, indent=1) + ';\n')
 print('posts', len(posts))
+
+# 코드포스 글도 다시 합친다 (data.js를 새로 썼으므로)
+exec(open(os.path.join(ROOT, '_tools', 'build_cf.py'), encoding='utf-8').read())

@@ -1,0 +1,70 @@
+<p><a href="https://codeforces.com/contest/2194/problem/C" target="_blank" rel="noopener">https://codeforces.com/contest/2194/problem/C</a></p>
+
+<p>약수 + 브루트포스 + 문자열</p>
+
+<p>길이 n인 문자열 k개가 주어지고 각 위치마다 k개 중 하나의 글자를 골라 길이 n짜리 메시지를 만든다. 메시지의 주기(어떤 문자열 t를 반복해서 만들 수 있는 t의 최소 길이)가 최소가 되도록 메시지를 만드는 문제이다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>주기 d는 n의 약수여야 된다. 그리고 주기가 d라는 건 인덱스를 d로 나눈 나머지가 같은 칸끼리 전부 같은 글자라는 뜻이다.</p>
+
+<p>그러면 약수 d마다 나머지가 r인 칸들(r, r+d, r+2d ...)을 모아서 그 칸들 모두에서 고를 수 있는 공통 글자가 있는지 보면 된다.</p>
+
+<p>각 칸에서 고를 수 있는 글자 집합은 k개 문자열의 그 위치 글자들이다. 26개 알파벳마다 몇개의 칸에서 고를 수 있는지 세서 칸 개수와 같은 글자가 있으면 된다.</p>
+
+<p>약수를 작은 것부터 보다가 처음 성공하는 d에서 끊고 그 글자들로 메시지를 만들어주면 된다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll T,N,M,K,t,A[200001];
+string s[50000];
+ 
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+    cin&gt;&gt;T;
+    while(T--) {
+        cin&gt;&gt;N&gt;&gt;K;
+        for(int i=0;i&lt;K;i++) cin&gt;&gt;s[i];
+        string sol;
+        int ttt;
+        for(int i=1;i&lt;=N;i++) {
+        	if(N%i) continue;
+        	sol=&quot;&quot;;
+        	bool flag=1;
+        	for(int k=0;k&lt;i;k++) {
+        		vector&lt;int&gt; v(26,0);
+        		for(int j=0;j&lt;N/i;j++) {
+        			vector&lt;int&gt; tmp(26,0);
+        			for(int l=0;l&lt;K;l++) tmp[s[l][j*i+k]-&#x27;a&#x27;]=1;
+        			for(int i=0;i&lt;26;i++) v[i]+=tmp[i];
+				}
+        		bool flag2=0;
+        		for(int j=0;j&lt;26;j++) if(v[j]==N/i) {
+        			flag2=1;
+        			sol.push_back(j+&#x27;a&#x27;);
+        			break;
+				}
+				if(!flag2) {
+					flag=0;
+					break;
+				}
+			}
+			if(flag) {
+				ttt=N/i;
+				break;
+			}
+		}
+		for(int i=0;i&lt;ttt;i++) cout&lt;&lt;sol;
+		cout&lt;&lt;&quot;\n&quot;;
+    }
+    return 0;
+}</code></pre>
+
+<p>25분 걸렸다. 아이디어는 바로 나왔는데 구현이 좀 귀찮았다.</p>
+
+<p>주의해야 될 점은 바깥 반복문 변수(약수)와 안쪽 반복문 변수(알파벳)를 둘 다 i로 쓴 것이다. 스코프 때문에 동작은 했지만 안에서 바깥 i를 쓰려는 순간 조용히 틀리니까 이름을 다르게 쓰는 게 좋다.</p>

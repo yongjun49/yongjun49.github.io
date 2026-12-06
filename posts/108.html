@@ -1,0 +1,92 @@
+<p><a href="https://codeforces.com/contest/2192/problem/E" target="_blank" rel="noopener">https://codeforces.com/contest/2192/problem/E</a></p>
+
+<p>오일러 회로 + 그래프</p>
+
+<p>길이 n인 배열 a, b가 있고 각 인덱스마다 최대 한번 a[i]와 b[i]를 바꿀 수 있다. a가 b의 재배열이 되도록 만드는 방법을 찾는 문제이다.</p>
+
+<p>일단 당연하지만 각 숫자가 a와 b를 합쳐서 짝수개 있어야 된다. 그리고 어떻게 보면 두 수 중 하나를 a 쪽으로 고르는 과정을 N번 반복하는 것과 같다.</p>
+
+<p>여기서 그래프로 접근해봤다. scc랑 관련이 있을까 생각해보면 그건 힘들어 보인다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>각 숫자를 정점으로 두고 인덱스 i마다 a[i]와 b[i]를 잇는 간선을 만든다. 간선에 방향을 정해주는 게 a 쪽에 무엇을 둘지 고르는 것이다. (a[i] -&gt; b[i] 방향이면 그대로, 반대면 바꾼다.)</p>
+
+<p>a가 b의 재배열이 되려면 각 숫자가 a 쪽에 나온 횟수와 b 쪽에 나온 횟수가 같아야 된다. 즉 모든 정점의 indegree와 outdegree가 같아야 된다.</p>
+
+<p>이건 오일러 회로에서 간선 방향을 정하는 것과 같다. 모든 정점의 차수가 짝수이면(=각 숫자가 짝수개) 각 연결 요소마다 오일러 회로를 돌면서 지나간 방향대로 간선 방향을 정해주면 된다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll N,M,K,A[1000001],B[1000001],deg[1000001],sol[1000001],chk[1000001],vis[1000001];
+vector&lt;pair&lt;int,int&gt;&gt; grp[1000001];
+map&lt;int,int&gt; m;
+vector&lt;int&gt; v;
+ 
+void dfs(int cur) {
+	while(chk[cur]&lt;grp[cur].size()) {
+		int nxt=grp[cur][chk[cur]].first,num=grp[cur][chk[cur]].second;
+		chk[cur]++;
+		if(vis[num]) continue;
+		vis[num]=1;
+		if(v[cur-1]==B[num]) sol[num]=1;
+		dfs(nxt);
+	}
+}
+ 
+int main()
+{
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int T;
+	cin &gt;&gt; T;
+	while(T--) {
+		cin&gt;&gt;N;
+		m.clear();
+		for(int i=0;i&lt;N;i++) cin&gt;&gt;A[i];
+		for(int i=0;i&lt;N;i++) cin&gt;&gt;B[i];
+		v.resize(0);
+		for(int i=0;i&lt;N;i++) {
+			v.push_back(A[i]);
+			v.push_back(B[i]);
+		}
+		sort(v.begin(),v.end());
+		v.erase(unique(v.begin(),v.end()),v.end());
+		M=v.size();
+		for(int i=1;i&lt;=M;i++) {
+			grp[i].resize(0);
+			m[v[i-1]]=i;
+			deg[i]=0;
+			chk[i]=0;
+		}
+		for(int i=0;i&lt;N;i++) {
+			sol[i]=0;
+			vis[i]=0;
+			if(A[i]==B[i]) continue;
+			grp[m[A[i]]].push_back({m[B[i]],i});
+			grp[m[B[i]]].push_back({m[A[i]],i});
+			deg[m[B[i]]]++;
+			deg[m[A[i]]]++;
+		}
+		bool flag=1;
+		for(int i=1;i&lt;=M;i++) if(deg[i]&amp;1) flag=0;
+		if(!flag) {
+			cout&lt;&lt;&quot;-1\n&quot;;
+			continue;
+		}
+		for(int i=1;i&lt;=M;i++) dfs(i);
+		int cnt=0;
+		for(int i=0;i&lt;N;i++) if(sol[i]) cnt++;
+		cout&lt;&lt;cnt&lt;&lt;&quot;\n&quot;;
+		for(int i=0;i&lt;N;i++) if(sol[i]) cout&lt;&lt;i+1&lt;&lt;&quot; &quot;;
+		cout&lt;&lt;&quot;\n&quot;;
+	}
+}</code></pre>
+
+<p>오일러 회로 코드는 처음 짜봤다.</p>
+
+<p>주의해야 될 점은 재귀 DFS이다. 간선이 10^6개까지라 한 줄로 이어진 사이클이면 재귀 깊이도 10^6이 된다. 코드포스는 스택이 커서 통과했지만 스택이 작은 채점기라면 터지니까 반복문 버전으로 짜는 걸 추천한다.</p>

@@ -1,0 +1,110 @@
+<p><a href="https://codeforces.com/contest/2176/problem/C" target="_blank" rel="noopener">https://codeforces.com/contest/2176/problem/C</a></p>
+
+<p>그리디 + 정렬</p>
+
+<p>동전 n개 중에서 정확히 k개를 하나씩 가방에 넣는다. 가방 안 동전의 합이 짝수가 되는 순간마다 고양이가 가방을 비운다. 마지막에 가방에 남은 합을 최대로 만드는 문제이고 이걸 모든 k에 대해 구해야 된다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>우선 마지막에 남는 가방의 모양을 생각해보자 첫 동전이 짝수면 넣자마자 합이 짝수라 바로 비워지고 홀수가 두개 들어가도 바로 비워진다.</p>
+
+<p>즉 최종 가방은 홀수 1개 + 짝수 여러개 모양만 가능하다.</p>
+
+<p>그렇다면 홀 짝짝짝... 이런식으로 넣는 게 최선이고 홀수는 가장 큰 거 하나 짝수는 큰 것부터 넣어주면 된다.</p>
+
+<p>여기까지는 쉬운데 k가 커지면 안되는 케이스가 생겨서 그걸 케어 해야된다.</p>
+
+<p>① 홀수가 하나도 없는 경우</p>
+
+<p>합이 항상 짝수라 넣을때마다 비워진다. 답은 전부 0이다.</p>
+
+<p>② 짝수가 하나도 없는 경우</p>
+
+<p>홀수만 넣으면 넣을때마다 가방이 홀, 빈 가방, 홀, 빈 가방 이렇게 반복된다. k가 홀수면 가장 큰 홀수, 짝수면 0이 답이다.</p>
+
+<p>③ 짝수가 부족한 경우 (k-1 &gt; 짝수 개수)</p>
+
+<p>남는 횟수만큼 다른 동전을 넣어서 버려야 된다.</p>
+
+<p>여기서 가방을 한번 비울때 쓰는 동전은 짝수 하나이거나 (홀, 짝..., 홀)이다. 어느 쪽이든 홀수는 0개 아니면 2개를 쓴다.</p>
+
+<p>즉 버리는 데 쓰는 홀수의 개수는 반드시 짝수여야 된다.</p>
+
+<p>그래서 부족한 개수가 짝수개면 그만큼 홀수로 채워서 버리면 그만이고 답은 최대 홀수 + 짝수 전체합이다.</p>
+
+<p>부족한 개수가 홀수개면 홀수만으로는 개수를 못 맞춘다. 처음에는 가장 작은 홀수를 하나 더 넣어서 터트리면 될 거 같았는데 홀수는 위의 이유 때문에 개수를 하나만 바꾸는 게 불가능하다.</p>
+
+<p>결국 짝수 하나를 아예 안 쓰는 것이 유일한 방법이다. 당연히 가장 작은 짝수를 빼주면 되고 답은 최대 홀수 + (짝수 전체합 - 가장 작은 짝수)가 된다.</p>
+
+<p>④ k = n이고 부족한 개수가 홀수개인 경우</p>
+
+<p>동전을 전부 써야 돼서 짝수를 뺄 수가 없다. 답은 0이다.</p>
+
+<p>(가방을 비울때마다 짝수만큼 빠지니까 전체합과 최종 가방의 합은 홀짝이 같다. 홀수 개수가 짝수면 k = n일때 무조건 0이 나오는 것과 같은 얘기다.)</p>
+
+<p>짝수는 내림차순으로 정렬해서 누적합을 만들어두면 각 k마다 O(1)에 답을 낼 수 있다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll N,M,K,A[200001];
+ 
+int main()
+{
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int T;
+	cin &gt;&gt; T;
+	while(T--) {
+		cin&gt;&gt;N;
+		for(int i=0;i&lt;N;i++) cin&gt;&gt;A[i];
+		vector&lt;ll&gt; v1,v2;
+		for(int i=0;i&lt;N;i++) {
+			if(A[i]&amp;1) v1.push_back(A[i]);
+			else v2.push_back(A[i]);
+		}
+		if(!v1.size()) {
+			for(int i=0;i&lt;N;i++) cout&lt;&lt;&quot;0 &quot;;
+			cout&lt;&lt;&quot;\n&quot;;
+			continue;
+		}
+		sort(v1.begin(),v1.end());
+		sort(v2.begin(),v2.end());
+		ll mx=v1[v1.size()-1];
+		reverse(v2.begin(),v2.end());
+		for(int i=1;i&lt;v2.size();i++) v2[i]+=v2[i-1];
+		ll sum1=0,sum2=0;
+		if(v2.size()&gt;0) sum1=v2[v2.size()-1];
+		if(v2.size()&gt;1) sum2=v2[v2.size()-2];
+		reverse(v1.begin(),v1.end());
+		for(int i=1;i&lt;v1.size();i++) v1[i]+=v1[i-1];
+		if(!v2.size()) {
+			for(int i=0;i&lt;N;i++) {
+				if(i&amp;1) cout&lt;&lt;&quot;0 &quot;;
+				else cout&lt;&lt;v1[0]&lt;&lt;&quot; &quot;;
+			}
+			cout&lt;&lt;&quot;\n&quot;;
+			continue;
+		}
+		for(int i=1;i&lt;=N;i++) {
+			ll tmp=mx;
+			if(i-1&lt;=v2.size()) {
+				if(i&gt;1) cout&lt;&lt;tmp+v2[i-2]&lt;&lt;&quot; &quot;;
+				else cout&lt;&lt;tmp&lt;&lt;&quot; &quot;;
+			}
+			else {
+				if((i-v2.size())&amp;1) cout&lt;&lt;tmp+sum1&lt;&lt;&quot; &quot;;
+				else if(i==N) cout&lt;&lt;&quot;0 &quot;;
+				else cout&lt;&lt;tmp+sum2&lt;&lt;&quot; &quot;;
+			}
+		}
+		cout&lt;&lt;&quot;\n&quot;;
+	}
+}</code></pre>
+
+<p>주의해야 될 점은 부족한 개수가 홀수개일때 홀수 쪽을 건드리면 안 되고 짝수를 하나 빼야 된다는 것이다. 처음엔 나도 가장 작은 홀수로 맞추면 될 줄 알았는데 홀짝을 따져보면 불가능하다.</p>
+
+<p>20분 정도 걸렸다 규칙 자체는 금방 보였는데 예외 케이스 나누는 데 시간이 좀 걸렸다.</p>

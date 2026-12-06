@@ -1,0 +1,115 @@
+<p><a href="https://codeforces.com/contest/2253/problem/E" target="_blank" rel="noopener">https://codeforces.com/contest/2253/problem/E</a></p>
+
+<p>트리의 지름 + 트리의 중심 + DFS</p>
+
+<p>트리가 주어지고 지름의 길이는 홀수라고 한다. 지름 두개를 골랐을때(같은 지름을 두번 골라도 된다) 두 지름이 겹치는 간선의 개수가 k가 될 수 있으면 k를 아름다운 수라고 한다. 아름다운 수를 전부 구하는 문제이다.</p>
+
+<p>처음에는 접근법이 아예 안 떠올랐다. 지름을 하나 찾고 그 길이를 가지는 경로를 전부 찾는 방법을 생각해봤는데 경로가 너무 많아질 수 있어서 안된다.</p>
+
+<p>막혀서 결국 관찰 하나를 얻었는데 트리의 모든 지름은 같은 중심을 지난다는 것이다. (웰노운이라고 한다. 나는 몰랐다.)</p>
+
+<p>지름 길이가 홀수라는 조건이 왜 있는지 여기서 알 수 있다. 길이가 홀수면 중심이 정점이 아니라 간선 하나가 되고 모든 지름은 이 중심 간선을 반드시 지난다. 그리고 그 중심은 항상 경로의 정확히 중간에 있다.</p>
+
+<p>문제 풀이 아이디어는 다음과 같다.</p>
+
+<p>① DFS 두번으로 지름 하나를 찾고 경로를 기록한다. 지름 길이를 R이라고 하면 경로의 R/2번째와 R/2+1번째 정점이 중심 간선의 양 끝이다.</p>
+
+<p>② 중심 간선을 끊으면 트리가 두개로 나뉜다. 지름은 양쪽에서 각각 깊이가 정확히 R/2인 정점(가장 깊은 정점)으로 내려가는 경로를 하나씩 이어붙인 것이다.</p>
+
+<p>③ 두 지름을 골랐을때 한쪽에서 겹치는 간선의 개수는 두 경로가 갈라지는 지점의 깊이와 같다. 즉 가장 깊은 정점으로 가는 자식이 두개 이상인 정점(분기점)의 깊이들이 한쪽에서 가능한 값이다. 같은 경로를 고르면 R/2가 되므로 이것도 넣어준다.</p>
+
+<p>④ 왼쪽에서 가능한 값 d1, 오른쪽에서 가능한 값 d2에 대해 d1 + d2 + 1(중심 간선)이 아름다운 수다.</p>
+
+<p>분기점은 깊이가 R/2인 정점을 먼저 전부 표시해두고 DFS로 표시된 정점을 가진 자식이 몇개인지 세주면 찾을 수 있다.</p>
+
+<p>AC code</p>
+
+<pre class="cpp"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll N,M,T,t,mx,idx,s,e,R,A[1000001],a,b;
+stack&lt;int&gt; st;
+vector&lt;int&gt; grp[1000001],v,p1,p2;
+ 
+void dfs1(int cur,int par,int dep) {
+	if(dep&gt;mx) mx=dep,idx=cur;
+	for(auto i:grp[cur]) if(i!=par) dfs1(i,cur,dep+1);
+}
+ 
+void dfs2(int cur,int par) {
+	st.push(cur);
+	if(cur==e) while(st.size()) {
+		v.push_back(st.top());
+		st.pop();
+	}
+	for(auto i:grp[cur]) if(i!=par) dfs2(i,cur);
+	if(st.size()) st.pop();
+}
+ 
+void dfs3(int cur,int par,int dep) {
+	if(dep==R/2) A[cur]=1;
+	for(auto i:grp[cur]) if(i!=par) dfs3(i,cur,dep+1);
+}
+ 
+int dfs4(int cur,int par,int dep) {
+	int flag=0;
+	for(auto i:grp[cur]) if(i!=par) flag+=dfs4(i,cur,dep+1);
+	if(flag&gt;1) p2.push_back(dep);
+	if(flag||A[cur]) return 1;
+	else return 0;
+}
+ 
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cin&gt;&gt;T;
+	while(T--) {
+		cin&gt;&gt;N;
+		for(int i=1;i&lt;=N;i++) {
+			grp[i].resize(0);
+			A[i]=0;
+		}
+		for(int i=1;i&lt;N;i++) {
+			cin&gt;&gt;a&gt;&gt;b;
+			grp[a].push_back(b);
+			grp[b].push_back(a);
+		}
+		v.resize(0);
+		mx=0;
+		dfs1(1,0,0);
+		mx=0;
+		s=idx;
+		dfs1(s,0,0);
+		e=idx;
+		R=mx;
+		dfs2(s,0);
+		int c1=v[R/2+1],c2=v[R/2];
+		for(auto &amp;i:grp[c1]) if(i==c2) i=0;
+		for(auto &amp;i:grp[c2]) if(i==c1) i=0;
+		dfs3(c1,0,0);
+		dfs3(c2,0,0);
+		p2.resize(0);
+		dfs4(c1,0,0);
+		p1=p2;
+		p2.resize(0);
+		dfs4(c2,0,0);
+		p1.push_back(R/2);
+		p2.push_back(R/2);
+		sort(p1.begin(),p1.end());
+		sort(p2.begin(),p2.end());
+		p1.erase(unique(p1.begin(),p1.end()),p1.end());
+		p2.erase(unique(p2.begin(),p2.end()),p2.end());
+		vector&lt;int&gt; sol;
+		for(auto i:p1) for(auto k:p2) sol.push_back(i+k+1);
+		
+		sort(sol.begin(),sol.end());
+sol.erase(unique(sol.begin(),sol.end()),sol.end());
+cout&lt;&lt;sol.size()&lt;&lt;&quot; &quot;;
+		for(auto i:sol) cout&lt;&lt;i&lt;&lt;&quot; &quot;;
+		cout&lt;&lt;&quot;\n&quot;;
+	}
+}</code></pre>
+
+<p>주의해야 될 점은 같은 지름을 두번 고르는 경우를 빼먹으면 안 된다는 것이다. 분기점만 보면 R/2가 빠진다.</p>
+
+<p>대회 중에는 못 풀었고 업솔빙으로 40분 정도 걸려서 맞았다. 지름이 중심을 공유한다는 것만 알았으면 대회 중에 풀었을 거 같아서 아쉬웠다.</p>
