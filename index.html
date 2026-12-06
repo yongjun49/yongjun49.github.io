@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4LUV</title>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<nav id="nav">
+  <a href="index.html" class="logo">4LUV</a>
+  <ul>
+    <li><a class="on" href="#">홈</a></li>
+    <li><a href="#row-algo">알고리즘</a></li>
+    <li><a href="#row-dev">개발</a></li>
+    <li><a href="#row-life">일상</a></li>
+    <li><a href="#row-mine">북마크</a></li>
+  </ul>
+  <div class="right">
+    <label class="search" id="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input placeholder="제목, 알고리즘, 태그"></label>
+    <a href="https://github.com/yongjun49" class="avatar" title="GitHub">Y</a>
+  </div>
+</nav>
+
+<header class="billboard">
+  <canvas id="bg"></canvas>
+  <div class="bb-info">
+    <div class="bb-kicker">알고리즘</div>
+    <h1 class="bb-title" id="bbTitle"></h1>
+    <div class="bb-meta" id="bbMeta"></div>
+    <p class="bb-desc" id="bbDesc"></p>
+    <div class="btns" style="margin-top:22px">
+      <a class="btn play" id="bbPlay" href="post.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg>읽기</a>
+      <button class="btn info" id="bbInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/></svg>자세히</button>
+    </div>
+  </div>
+</header>
+
+<main class="rows" id="rows"></main>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<footer>
+  <div class="links"><a href="https://github.com/yongjun49">GitHub</a><a href="https://www.acmicpc.net/user/ckj31110">BOJ</a><a href="https://codeforces.com/profile/4luv1015">Codeforces</a><a href="https://github.com/yongjun49/algo-archive">풀이 기록</a></div>
+  <p>© 2026 yongjun49</p>
+</footer>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/home.js"></script>
+</body>
+</html>
