@@ -27,7 +27,8 @@ $('#bbPlay').href = `post.html?id=${hero.id}`;
 $('#bbInfo').onclick = () => openModal(hero);
 setTimeout(() => { $('#bbTitle').classList.add('small'); $('#bbDesc').classList.add('hide'); }, 6500);
 
-(function tree() {
+if (hero.img) $('#bg').outerHTML = `<img class="bb-img" src="${hero.img}" alt="">`;  // 글에 그림이 있으면 그걸 배경으로
+else (function tree() {
   const cv = $('#bg'), g = cv.getContext('2d');
   let W, H, nodes = [], t0 = performance.now();
   const N = 16, vals = Array.from({ length: N }, () => 1 + Math.floor(Math.random() * 9));

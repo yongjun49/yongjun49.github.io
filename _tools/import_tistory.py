@@ -58,7 +58,7 @@ for n in range(1, 60):
     open(os.path.join(ROOT, 'posts', f'{n}.html'), 'w', encoding='utf-8', newline='\n').write(body.strip() + '\n')
     tags = [t.strip() for t in TAGS.get(n, '').split(',') if t.strip()]
     posts.append({'id': n, 'title': title, 'sub': ', '.join(tags), 'cat': '알고리즘', 'tags': tags,
-                  'date': f'{y}-{mo:02d}-{d:02d}', 'min': max(1, round(len(re.sub(r'\s', '', text)) / 500)), 'desc': ' '.join(paras)[:140]})
+                  'date': f'{y}-{mo:02d}-{d:02d}', 'min': max(1, round(len(re.sub(r'\s', '', text)) / 500)), 'desc': ' '.join(paras)[:140], 'img': (re.search(r'<img[^>]*?src="([^"]+)"', body) or [None, ''])[1]})
 
 posts.sort(key=lambda p: (p['date'], p['id']), reverse=True)
 open(os.path.join(ROOT, 'assets', 'js', 'data.js'), 'w', encoding='utf-8', newline='\n').write(
