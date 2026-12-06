@@ -18,7 +18,7 @@ const search = $('#search');
 search.querySelector('svg').onclick = () => { search.classList.toggle('open'); search.querySelector('input').focus(); };
 search.querySelector('input').oninput = e => render(e.target.value.trim());
 
-// ---------- billboard: 세그먼트 트리가 스스로 그려지고 쿼리가 흘러간다 ----------
+// ---------- billboard: 퀵정렬 막대 (글에 그림이 있으면 그 그림) ----------
 const hero = POSTS[0];
 $('#bbTitle').textContent = hero.title;
 $('#bbMeta').innerHTML = `<span>${hero.date}</span><span>${hero.min}분 분량</span>`;
@@ -28,41 +28,53 @@ $('#bbInfo').onclick = () => openModal(hero);
 setTimeout(() => { $('#bbTitle').classList.add('small'); $('#bbDesc').classList.add('hide'); }, 6500);
 
 if (hero.img) $('#bg').outerHTML = `<img class="bb-img" src="${hero.img}" alt="">`;  // 글에 그림이 있으면 그걸 배경으로
-else (function tree() {
-  const cv = $('#bg'), g = cv.getContext('2d');
-  let W, H, nodes = [], t0 = performance.now();
-  const N = 16, vals = Array.from({ length: N }, () => 1 + Math.floor(Math.random() * 9));
-  function build() {
-    W = cv.width = cv.offsetWidth * devicePixelRatio; H = cv.height = cv.offsetHeight * devicePixelRatio; nodes = [];
-    const sum = (l, r) => vals.slice(l, r + 1).reduce((a, b) => a + b, 0);
-    (function mk(i, l, r, d, x0, x1) {
-      nodes[i] = { l, r, d, x: (x0 + x1) / 2, y: H * (.16 + d * .16), v: sum(l, r) };
-      if (l === r) return;
-      const m = (l + r) >> 1; mk(2 * i, l, m, d + 1, x0, (x0 + x1) / 2); mk(2 * i + 1, m + 1, r, d + 1, (x0 + x1) / 2, x1);
-    })(1, 0, N - 1, 0, W * .38, W * 1.02);
+else (function quick() {
+  const cv = $('#bg'), g = cv.getContext('2d'), N = 32, STEP = 90;
+  let W, H, bars, ops, k, last, l, r, piv, cmp, pause;
+  const size = () => { W = cv.width = cv.offsetWidth * devicePixelRatio; H = cv.height = cv.offsetHeight * devicePixelRatio; };
+  function reset() {
+    const v = Array.from({ length: N }, (_, i) => i + 1).sort(() => Math.random() - .5);
+    bars = v.map((v, i) => ({ v, x: i, done: false }));
+    // 퀵정렬(Lomuto)을 미리 돌려 단계 목록을 만든다
+    const a = [...bars]; ops = [];
+    const sw = (i, j) => { [a[i], a[j]] = [a[j], a[i]]; ops.push(['swap', i, j]); };
+    (function qs(lo, hi) {
+      if (lo > hi) return;
+      if (lo === hi) return ops.push(['done', lo]);
+      ops.push(['range', lo, hi]);
+      let i = lo;
+      for (let j = lo; j < hi; j++) { ops.push(['cmp', j, hi]); if (a[j].v < a[hi].v) { if (i !== j) sw(i, j); i++; } }
+      if (i !== hi) sw(i, hi);
+      ops.push(['done', i]); qs(lo, i - 1); qs(i + 1, hi);
+    })(0, N - 1);
+    k = 0; l = 0; r = N - 1; piv = cmp = -1; pause = 0;
   }
-  build(); addEventListener('resize', build);
-  const code = ['T query(int n, int s, int e, int l, int r) {', '  if (r < s || e < l) return id;', '  if (l <= s && e <= r) return tree[n];', '  int m = (s + e) / 2;',
-    '  return op(query(2*n, s, m, l, r),', '            query(2*n+1, m+1, e, l, r));', '}', 'template <typename T>', 'struct Seg { vector<T> tree; ... };'];
-  let q = [3, 11], qT = 0;
+  function apply([t, i, j]) {
+    if (t === 'range') { l = i; r = j; piv = j; cmp = -1; }
+    else if (t === 'cmp') { cmp = i; piv = j; }
+    else if (t === 'swap') { [bars[i], bars[j]] = [bars[j], bars[i]]; if (piv === j) piv = i; else if (piv === i) piv = j; }
+    else { bars[i].done = true; cmp = -1; piv = -1; }
+  }
+  const code = ['void quick(int l, int r) {', '  if (l >= r) return;', '  int p = a[r], i = l;', '  for (int j = l; j < r; j++)', '    if (a[j] < p) swap(a[i++], a[j]);',
+    '  swap(a[i], a[r]);', '  quick(l, i - 1);', '  quick(i + 1, r);', '}'];
+  size(); addEventListener('resize', size); reset(); last = performance.now();
   function frame(now) {
-    const t = (now - t0) / 1000, s = devicePixelRatio;
+    const s = devicePixelRatio, t = now / 1000;
+    while (now - last > STEP) {
+      last += STEP;
+      if (k < ops.length) apply(ops[k++]);
+      else if (++pause > 30) reset();  // 다 정렬되면 잠깐 멈췄다가 다시 섞는다
+    }
     g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, W, H);
-    // 흐르는 코드
     g.font = `${13 * s}px Consolas, monospace`;
     code.forEach((ln, i) => { const y = ((i * 46 * s + t * 22 * s) % H); g.fillStyle = `rgba(229,9,20,${.10 + .08 * Math.sin(t + i)})`; g.fillText(ln, W * .36 + (i % 3) * 30 * s, H - y); });
-    // 트리: 깊이 순으로 하나씩 나타남
-    const shown = Math.min(nodes.length, Math.floor(t * 9));
-    const qt = (t - qT) % 6, inQ = (i) => { const n = nodes[i]; return n && q[0] <= n.l && n.r <= q[1]; };
-    for (let i = 2; i < shown; i++) { if (!nodes[i]) continue; const p = nodes[i >> 1];
-      g.strokeStyle = '#ffffff26'; g.lineWidth = s; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(nodes[i].x, nodes[i].y); g.stroke(); }
-    for (let i = 1; i < shown; i++) { const n = nodes[i]; if (!n) continue;
-      const hit = inQ(i) && !inQ(i >> 1) && qt > n.d * .5, r = (n.d > 3 ? 11 : 18) * s;
-      g.fillStyle = hit ? '#e50914' : '#1c1c1c'; g.strokeStyle = hit ? '#ff5a5f' : '#ffffff40';
-      g.beginPath(); g.arc(n.x, n.y, r, 0, 7); g.fill(); g.stroke();
-      g.fillStyle = hit ? '#fff' : '#bbb'; g.font = `${(n.d > 3 ? 10 : 13) * s}px Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n.v, n.x, n.y); }
-    g.textAlign = 'left';
-    if (qt > 5.9) { const a = Math.floor(Math.random() * 10); q = [a, a + 2 + Math.floor(Math.random() * 5)]; qT = t; }
+    const x0 = W * .42, bw = W * .55 / N, base = H * .92;
+    bars.forEach((b, i) => {
+      b.x += (i - b.x) * .3;
+      const h = b.v / N * H * .78, sorted = k >= ops.length;
+      g.fillStyle = sorted || b.done ? '#a3a3a3' : i === piv ? '#e50914' : i === cmp ? '#ffffff' : i >= l && i <= r ? '#4a4a4a' : '#2a2a2a';
+      g.fillRect(x0 + b.x * bw + bw * .12, base - h, bw * .76, h);
+    });
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
