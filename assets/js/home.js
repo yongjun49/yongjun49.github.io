@@ -22,7 +22,7 @@ search.querySelector('input').oninput = e => render(e.target.value.trim());
 const hero = POSTS[0];
 $('#bbTitle').textContent = hero.title;
 $('#bbMeta').innerHTML = `<span>${hero.date}</span><span>${hero.min}분 분량</span>`;
-$('#bbDesc').textContent = 'stl 컨테이너는 어떤 자료형이든 받는데 내가 만든 자료구조는 왜 안될까? template 하나로 구간 합, 최대값, 최대 연속 부분합까지 전부 처리하는 세그먼트 트리를 처음부터 만들어 본다.';
+$('#bbDesc').textContent = hero.desc;
 $('#bbPlay').href = `post.html?id=${hero.id}`;
 $('#bbInfo').onclick = () => openModal(hero);
 setTimeout(() => { $('#bbTitle').classList.add('small'); $('#bbDesc').classList.add('hide'); }, 6500);

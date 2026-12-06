@@ -1,0 +1,120 @@
+<p data-ke-size="size16"><a href="https://www.acmicpc.net/problem/1280" target="_blank" rel="noopener&nbsp;noreferrer">https://www.acmicpc.net/problem/1280</a></p>
+
+<p data-ke-size="size16">나무를 심을때 기존에 심었던 나무들 각각과의 거리가 비용이 되므로 기존에 심은 나무들 각각으로 인해 생기는 비용을 따로 계산하여 생각해보자</p>
+
+<p data-ke-size="size16">나무를 임의의 수인 a번째로 심었을 때 나무의 위치를 L(a)라고 하자</p>
+
+<p data-ke-size="size16">i번째 나무를 심을 때의 k번째 나무로 인해 생기는 비용을 생각해보면 다음과 같이 세 가지 경우가 존재한다. (k&lt;i)</p>
+
+<p data-ke-size="size16"><span style="color: #222222; text-align: start;">① L(k)&gt;L(i)이면 비용은 L(k)-L(i) 증가</span></p>
+<p data-ke-size="size16"><span style="color: #222222; text-align: start;">② <span style="color: #222222; text-align: start;">L(k)&lt;L(i)이면 비용은 L(i)-L(k) 증가</span></span></p>
+<p data-ke-size="size16"><span style="color: #222222; text-align: start;">③ <span style="color: #222222; text-align: start;">L(k)=L(i)이면 비용은 0 증가</span></span></p>
+
+<p data-ke-size="size16"><span style="color: #222222; text-align: start;"> <span style="color: #222222; text-align: start;">①</span>에 해당하는 값들의 인덱스를 각각 a1, a2, a3, ... , an</span></p>
+<p data-ke-size="size16"><span style="color: #222222; text-align: start;"> <span style="color: #222222; text-align: start;">②</span></span><span style="color: #222222; text-align: start;">에 해당하는 값들의 인덱스를 각각 b1, b2, b3, ... , bm 이라고 한다면 </span>전체 비용의 계산식은 다음과 같다</p>
+<p data-ke-size="size16">(a1 + a2 + ... + an) - i * n + i * m - (b1 + b2 + ... + bm)</p>
+
+<p data-ke-size="size16">따라서 나무가 존재하는 인덱스의 합과 나무의 개수를 저장하는 <span style="color: #333333; text-align: start;">구간 합 세그먼트 트리에 나무를 차례대로 업데이트 하면서 쿼리로 비용을 계산해준 뒤 곱하여 문제를 해결할 수 있다.</span></p>
+
+<p data-ke-size="size16"><span style="color: #333333; text-align: start;">AC code</span></p>
+<pre id="code_1707075489432" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+ll t1,N,mul=1,MOD=1e9+7;
+
+template&lt;typename T&gt; struct segment_tree {
+	
+	T (*merge)(T, T);
+	int s,e,N;
+	vector&lt;T&gt; tree;
+	
+	segment_tree(vector&lt;T&gt; vec,int start,int end,T (*func)(T, T)) {
+		s=start;
+		e=end;
+		N=e-s+1;
+		merge=func;
+		tree.resize(4*N+1);
+		init(vec,1,start,end);
+	}
+	
+	T query(int left,int right,T null) {
+		return que(left,right,1,s,e,null);
+	}
+	
+	void update(int idx,vector&lt;T&gt; val,T (*func)(T, vector&lt;T&gt;)) {
+		upd(1,s,e,idx,val,func);
+	}
+	
+	private:
+	
+	T init(vector&lt;T&gt; &amp;vec,int node,int start,int end) {
+		if(start==end) return tree[node]=vec[start];
+		int mid=(start+end)/2;
+		return tree[node]=merge(init(vec,node*2,start,mid),init(vec,node*2+1,mid+1,end));
+	}
+	
+	T upd(int node,int start,int end,int idx,vector&lt;T&gt; &amp;val,T (*func)(T, vector&lt;T&gt;)) {
+		if(idx&lt;start||idx&gt;end) return tree[node];
+		if(start==end) return tree[node]=func(tree[node],val);
+		int mid=(start+end)/2;
+		return tree[node]=merge(upd(node*2,start,mid,idx,val,func),upd(node*2+1,mid+1,end,idx,val,func));
+	}
+	
+	T que(int left,int right,int node,int start,int end,T null) {
+		if(right&lt;start||left&gt;end) return null;
+		if(start&gt;=left&amp;&amp;end&lt;=right) return tree[node];
+		int mid=(start+end)/2;
+		return merge(que(left,right,node*2,start,mid,null),que(left,right,node*2+1,mid+1,end,null));
+	}
+};
+
+struct node {
+	ll val;
+	ll idx;
+};
+
+node func1(node l,node r) {
+	return {l.val+r.val,l.idx+r.idx};
+}
+
+node func2(node n,vector&lt;node&gt; v) {
+	return {n.val+v[0].val,n.idx+v[0].idx};
+}
+
+int main()
+{
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	cin&gt;&gt;N;
+	vector&lt;node&gt; v(N+1);
+	segment_tree&lt;node&gt; tree(vector&lt;node&gt;(200001,{0,0}),0,200000,&amp;func1);
+	for(int i=1;i&lt;=N;i++) {
+		cin&gt;&gt;t1;
+		v[i]={1,t1};
+	}
+	tree.update(v[1].idx,{v[1]},&amp;func2);
+	for(int i=2;i&lt;=N;i++) {
+		ll sol=0;
+		if(v[i].idx&gt;0) {
+			node tmp=tree.query(0,v[i].idx-1,{0,0});
+			sol+=v[i].idx*tmp.val-tmp.idx;
+		}
+		if(v[i].idx&lt;200000) {
+			node tmp=tree.query(v[i].idx+1,200000,{0,0});
+			sol+=tmp.idx-v[i].idx*tmp.val;
+		}
+		tree.update(v[i].idx,{v[i]},&amp;func2);
+		mul=(mul*(sol%MOD))%MOD;
+	}
+	cout&lt;&lt;mul;
+}</code></pre>
+
+
+<p data-ke-size="size16">직접 구현한 일반화 세그먼트 트리로 문제를 풀어보았다.</p>
+
+<p data-ke-size="size16">문제를 풀면서 실수할만 하다고 생각하는 점들이 꽤 있었는데 다음과 같다.</p>
+
+<p style="color: #333333; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">① 같은 위치에 여러 나무를 심는 것이 가능하다.</span></p>
+<p style="color: #333333; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">②<span> 나무 위치의 범위가 0<b>이상</b> 20만 <b>미만</b>이다.</span></span></p>
+<p style="color: #333333; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">③ 각 나무를 심을 때 비용값 자체는 long long 범위를 벗어나지 않지만 그대로 곱하면 오버플로우가 날 수 있으므로 나머지 연산을 한 뒤 비용들의 곱에 곱해줘야 된다.</span></p>

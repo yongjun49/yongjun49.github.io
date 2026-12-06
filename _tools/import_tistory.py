@@ -1,16 +1,19 @@
-# 티스토리(4luv1015) 글을 _posts/*.html 로 옮긴다. 한 번만 쓰는 스크립트.
-import re, os, html, urllib.request
+# 티스토리(4luv1015) 글을 posts/{번호}.html(본문)과 assets/js/data.js(목록)로 옮긴다. 다시 돌리면 덮어쓴다.
+import re, os, html, json, urllib.request
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {'User-Agent': 'Mozilla/5.0'}
+# 글마다 다룬 알고리즘 (카드 부제와 검색에 쓰임)
+TAGS = {2: '일반화 프로그래밍, 세그먼트 트리', 3: '세그먼트 트리', 4: '세그먼트 트리', 5: '세그먼트 트리', 6: '매내처, 팰린드롬', 7: '매내처, 머지 소트 트리, 팰린드롬',
+        8: '세그먼트 트리', 9: '아호 코라식, 구현', 10: 'MST', 11: '비트마스킹, DP', 12: '스위핑, 누적합, 투포인터', 13: 'DP, 팰린드롬', 14: '매개 변수 탐색, 그리디',
+        15: 'DP', 16: '머지 소트 트리, 수학', 17: '유니온 파인드', 18: 'DP, 팰린드롬', 19: '매내처, 팰린드롬, 스위핑', 20: 'MST, 기하', 21: '그리디, 우선순위 큐', 22: '이분 탐색'}
 
 
 class Grab(HTMLParser):  # 본문 div를 깊이를 세며 잘라낸다
     def __init__(s): super().__init__(convert_charrefs=False); s.depth = 0; s.out = []; s.on = False
     def handle_starttag(s, t, a):
-        cls = dict(a).get('class') or ''
-        if not s.on and t == 'div' and 'tt_article_useless_p_margin' in cls: s.on = True; s.depth = 0; return
+        if not s.on and t == 'div' and 'tt_article_useless_p_margin' in (dict(a).get('class') or ''): s.on = True; s.depth = 0; return
         if s.on:
             if t == 'div': s.depth += 1
             s.out.append(s.get_starttag_text())
@@ -30,22 +33,25 @@ class Grab(HTMLParser):  # 본문 div를 깊이를 세며 잘라낸다
         if s.on: s.out.append(f'&#{n};')
 
 
-n_ok = 0
-for n in range(1, 40):
+posts = []
+os.makedirs(os.path.join(ROOT, 'posts'), exist_ok=True)
+for n in range(1, 60):
     try: page = urllib.request.urlopen(urllib.request.Request(f'https://4luv1015.tistory.com/{n}', headers=UA), timeout=20).read().decode('utf-8')
     except Exception: continue
-    meta = lambda p: html.unescape((re.search(f'<meta property="{p}" content="([^"]*)"', page) or [None, ''])[1])
-    title = meta('og:title')
-    date = re.search(r'class="date">(\d{4})\. (\d+)\. (\d+)\. (\d+):(\d+)', page)
-    cat = html.unescape(re.search(r'class="category">([^<]*)', page)[1]).split('/')[-1]
+    title = html.unescape(re.search(r'<meta property="og:title" content="([^"]*)"', page)[1])
+    y, mo, d = map(int, re.search(r'class="date">(\d{4})\. (\d+)\. (\d+)\.', page).groups())
     g = Grab(); g.feed(page); body = ''.join(g.out)
     body = re.sub(r'<figure[^>]*data-ke-type="opengraph".*?</figure>', '', body, flags=re.S)  # 링크 미리보기 카드
-    img = meta('og:image')
-    y, mo, d, hh, mm = map(int, date.groups())
-    path = os.path.join(ROOT, '_posts', f'{y}-{mo:02d}-{d:02d}-{n}.html')
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    fm = (f'---\nlayout: post\ntitle: "{title.replace(chr(34), chr(39))}"\ndate: {y}-{mo:02d}-{d:02d} {hh:02d}:{mm:02d}:00 +0900\n'
-          f'category: "{cat}"\nsource: https://4luv1015.tistory.com/{n}\n' + (f'image: "{img}"\n' if img else '') + '---\n')
-    open(path, 'w', encoding='utf-8', newline='\n').write(fm + '{% raw %}\n' + body.strip() + '\n{% endraw %}\n')
-    n_ok += 1
-print('posts', n_ok)
+    body = re.sub(r'<p[^>]*>(\s|&nbsp;|<br\s*/?>)*</p>', '', body)  # 빈 줄용 빈 문단 (간격은 CSS가 줌)
+    body = re.sub(r'<p[^>]*>\s*(https?://[^<\s]+)\s*</p>', r'<p><a href="\1">\1</a></p>', body)  # 맨 위 문제 링크
+    text = html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<pre.*?</pre>', '', body, flags=re.S)))
+    paras = [p for p in (html.unescape(re.sub(r'<[^>]+>', '', x)).strip() for x in re.findall(r'<p[^>]*>(.*?)</p>', body, re.S)) if p and not p.startswith('http')]
+    open(os.path.join(ROOT, 'posts', f'{n}.html'), 'w', encoding='utf-8', newline='\n').write(body.strip() + '\n')
+    tags = [t.strip() for t in TAGS.get(n, '').split(',') if t.strip()]
+    posts.append({'id': n, 'title': title, 'sub': ', '.join(tags), 'cat': '알고리즘', 'tags': tags,
+                  'date': f'{y}-{mo:02d}-{d:02d}', 'min': max(1, round(len(re.sub(r'\s', '', text)) / 500)), 'desc': ' '.join(paras)[:140]})
+
+posts.sort(key=lambda p: (p['date'], p['id']), reverse=True)
+open(os.path.join(ROOT, 'assets', 'js', 'data.js'), 'w', encoding='utf-8', newline='\n').write(
+    '// _tools/import_tistory.py 가 만든 글 목록 (본문은 posts/{id}.html)\nconst POSTS = ' + json.dumps(posts, ensure_ascii=False, indent=1) + ';\n')
+print('posts', len(posts))

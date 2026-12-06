@@ -51,3 +51,8 @@ body.watch { background: #0b0b0b; }
 .next-go { background: #fff; color: #000; font-weight: 700; text-align: center; padding: 8px; border-radius: 4px; }
 .next-x { position: absolute; right: 10px; top: 8px; color: #888; }
 
+.post img { max-width: 100%; height: auto; border-radius: 4px; }
+.post figure { margin: 0 0 1.4em; }
+.post a { color: #fff; text-decoration: underline; text-decoration-color: #e5091488; text-underline-offset: 3px; word-break: break-all; }
+.post table { border-collapse: collapse; margin: 0 0 1.4em; }
+.post td, .post th { border: 1px solid #333; padding: 4px 10px; }

@@ -1,0 +1,42 @@
+<p data-ke-size="size16"><a href="https://www.acmicpc.net/problem/2283" target="_blank" rel="noopener&nbsp;noreferrer">https://www.acmicpc.net/problem/2283</a></p>
+
+<p data-ke-size="size16">스위핑(imos), 누적합, 투포인터 세가지 알고리즘이 잘 섞여있는 좋은 문제이다.&nbsp;</p>
+
+<p data-ke-size="size16">문제를 푸는 순서는 다음과 같다.</p>
+<p style="color: #222222; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">① imos 알고리즘을 사용해 0부터 <span style="background-color: #ffffff; color: #555555; text-align: start;">1,000,000까지 좌표에서 지나가는 선의 개수를 배열에 저장한다.</span></span></p>
+<p style="color: #222222; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">② 해당 배열의 누적합을 구한다.</span></p>
+<p style="color: #222222; text-align: start;" data-ke-size="size16"><span style="color: #222222; text-align: start;">③ 투포인터를 사용해 제일 먼저 조건을 만족하는 구간을 찾는다.</span></p>
+
+<p data-ke-size="size16">AC code</p>
+<pre id="code_1707225242438" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int N,K,t1,t2,arr[1000001],cnt;
+vector&lt;pair&lt;int,int&gt;&gt; v;
+
+int main()
+{
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cin&gt;&gt;N&gt;&gt;K;
+	for(int i=0;i&lt;N;i++) {
+		cin&gt;&gt;t1&gt;&gt;t2;
+		v.push_back({t1,1});
+		v.push_back({t2,-1});
+	}
+	sort(v.begin(),v.end());
+	for(int i=0,k=0;i&lt;=1000000;i++) {
+		arr[i]=cnt;
+		if(i) arr[i]+=arr[i-1];
+		while(k&lt;v.size()&amp;&amp;v[k].first==i) cnt+=v[k++].second;
+	}
+	for(int i=0,k=0;k&lt;=1000000;) {
+		int diff=arr[k]-arr[i];
+		if(diff==K) {
+			cout&lt;&lt;i&lt;&lt;" "&lt;&lt;k;
+			return 0;
+		}
+		if(diff&lt;=K) k++;
+		else i++;
+	}
+	cout&lt;&lt;"0 0";
+}</code></pre>

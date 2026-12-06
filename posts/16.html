@@ -1,0 +1,69 @@
+<p data-ke-size="size16"><a href="https://www.acmicpc.net/problem/12990" target="_blank" rel="noopener&nbsp;noreferrer">https://www.acmicpc.net/problem/12990</a></p>
+
+
+<p data-ke-size="size16">문제 풀이 아이디어 자체는 상당히 단순한 편이다.</p>
+
+<p data-ke-size="size16">1 ~ N-1진 힙 각각에 대해서 각각의 노드의 자식들 중에 값이 자신보다 작은 자식의 개수를 세어 더한 뒤 출력해주면 된다.</p>
+
+<p data-ke-size="size16">우선 문제를 살펴보면 어떤 노드의 자식 노드들은 연속한다는 것을 알 수 있다.</p>
+<p data-ke-size="size16">또한 k진 힙에서 i번째 노드의 자식 노드의 구간이 2+(i-1)*k ~ 1+i*k이라는 것도 확인할 수 있다.</p>
+
+<p data-ke-size="size16">이제 구간에서 특정 값 이하의 개수를 세야 되므로 머지 소트 트리를 사용하면 각 쿼리를 O(logN)에 처리가 가능하다.&nbsp;</p>
+<p data-ke-size="size16">만약에 범위의 끝이 N보다 크면 끝을 N으로 계산하고 범위의 시작점이 N보다 크면 반복문을 끝낸다.</p>
+
+<p data-ke-size="size16">하지만 문제가 있다. 위는 2중 반복문으로 O(logN)의 쿼리를 처리하는 방식이므로 O(N^2logN)이 되어 tle가 나오지 않을까? 그래서 연산이 일어나는 횟수를 좀 더 자세히 계산해보았다.</p>
+
+<p data-ke-size="size16">k진 힙에서 쿼리가 몇번 필요한지 생각해보면 2~N의 구간을 k로 나눈만큼 쿼리가 발생하므로 대략 N/k만큼 쿼리가 필요하다.</p>
+
+<p data-ke-size="size16">그런데 0&lt;k&lt;N이므로 쿼리의 개수는 약 N*(1/1 + 1/2 + 1/3 + ... + 1/N)이다.&nbsp; 결국 (1/1 + 1/2 + 1/3 + ... + 1/N)의 값이 중요해지는데 수학 비전공자의 지식으로 보기에 대학 수학에서 봤던 p급수인가..?하는 생각이 들어 찾아보니 p급수는 아니고 조화수라는 것이었다.</p>
+<p><figure class="imageblock alignCenter" data-ke-mobileStyle="widthOrigin" data-origin-width="453" data-origin-height="117"><span data-url="https://blog.kakaocdn.net/dna/FsN1h/btsEFRpKKJh/AAAAAAAAAAAAAAAAAAAAANo5RelKc1usEYcyBRLuZrAq0oiA6VOwNpgCW626PCNd/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=%2B2lXIlUhObMGx8yg1o7k6k%2BGnTU%3D" data-phocus="https://blog.kakaocdn.net/dna/FsN1h/btsEFRpKKJh/AAAAAAAAAAAAAAAAAAAAANo5RelKc1usEYcyBRLuZrAq0oiA6VOwNpgCW626PCNd/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=%2B2lXIlUhObMGx8yg1o7k6k%2BGnTU%3D"><img src="https://blog.kakaocdn.net/dna/FsN1h/btsEFRpKKJh/AAAAAAAAAAAAAAAAAAAAANo5RelKc1usEYcyBRLuZrAq0oiA6VOwNpgCW626PCNd/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=%2B2lXIlUhObMGx8yg1o7k6k%2BGnTU%3D" srcset="https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdna%2FFsN1h%2FbtsEFRpKKJh%2FAAAAAAAAAAAAAAAAAAAAANo5RelKc1usEYcyBRLuZrAq0oiA6VOwNpgCW626PCNd%2Fimg.png%3Fcredential%3DyqXZFxpELC7KVnFOS48ylbz2pIh7yKj8%26expires%3D1798729199%26allow_ip%3D%26allow_referer%3D%26signature%3D%252B2lXIlUhObMGx8yg1o7k6k%252BGnTU%253D" onerror="this.onerror=null; this.src='//t1.daumcdn.net/tistory_admin/static/images/no-image-v1.png'; this.srcset='//t1.daumcdn.net/tistory_admin/static/images/no-image-v1.png';" loading="lazy" width="453" height="117" data-origin-width="453" data-origin-height="117"/></span></figure>
+</p>
+<p data-ke-size="size16">그리고 이 수열의 합은 일반적인 공식으로는 표현하기는 쉽지 않지만 ln(n)으로 근사가 가능하다.</p>
+<p><figure class="imageblock alignCenter" data-ke-mobileStyle="widthOrigin" data-origin-width="1302" data-origin-height="700"><span data-url="https://blog.kakaocdn.net/dna/sAUEp/btsEGMVR99E/AAAAAAAAAAAAAAAAAAAAAORsDWlsvBSP210A1VupI2u3FtNkPAroxEoFy8WwVbBe/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=KvMYW48Mp0DlH0Q7eQsmCb%2B4HGg%3D" data-phocus="https://blog.kakaocdn.net/dna/sAUEp/btsEGMVR99E/AAAAAAAAAAAAAAAAAAAAAORsDWlsvBSP210A1VupI2u3FtNkPAroxEoFy8WwVbBe/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=KvMYW48Mp0DlH0Q7eQsmCb%2B4HGg%3D"><img src="https://blog.kakaocdn.net/dna/sAUEp/btsEGMVR99E/AAAAAAAAAAAAAAAAAAAAAORsDWlsvBSP210A1VupI2u3FtNkPAroxEoFy8WwVbBe/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=KvMYW48Mp0DlH0Q7eQsmCb%2B4HGg%3D" srcset="https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdna%2FsAUEp%2FbtsEGMVR99E%2FAAAAAAAAAAAAAAAAAAAAAORsDWlsvBSP210A1VupI2u3FtNkPAroxEoFy8WwVbBe%2Fimg.png%3Fcredential%3DyqXZFxpELC7KVnFOS48ylbz2pIh7yKj8%26expires%3D1798729199%26allow_ip%3D%26allow_referer%3D%26signature%3DKvMYW48Mp0DlH0Q7eQsmCb%252B4HGg%253D" onerror="this.onerror=null; this.src='//t1.daumcdn.net/tistory_admin/static/images/no-image-v1.png'; this.srcset='//t1.daumcdn.net/tistory_admin/static/images/no-image-v1.png';" loading="lazy" width="426" height="229" data-origin-width="1302" data-origin-height="700"/></span></figure>
+</p>
+<p data-ke-size="size16">이유는 위와 같이 1/x의 적분이 ln(x)이기 때문이다.</p>
+<p data-ke-size="size16">따라서 N*(1/1 + 1/2 + 1/3 + ... + 1/N)은 NlnN으로 근사가 가능하고, 쿼리의 개수가 NlnN이므로 시간복잡도는 O(N(logN)^2)이 되어 AC를 받을 수 있다.</p>
+
+<p data-ke-size="size16">AC code</p>
+<pre id="code_1707592279012" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+int N;
+vector&lt;vector&lt;ll&gt;&gt; mtree;
+vector&lt;ll&gt; arr;
+ 
+vector&lt;ll&gt;&amp; minit(int node,int start,int end) {
+	if(start==end) return mtree[node]={arr[start]};
+	int mid=(start+end)/2;
+	auto l=minit(node*2,start,mid),r=minit(node*2+1,mid+1,end);
+	mtree[node].resize(l.size()+r.size());
+	merge(l.begin(),l.end(),r.begin(),r.end(),mtree[node].begin());
+	return mtree[node];
+}
+
+ll mquery(int node,int start,int end,int left,int right,int val) {
+	if(left&gt;end||right&lt;start) return 0;
+	if(left&lt;=start&amp;&amp;right&gt;=end) return lower_bound(mtree[node].begin(),mtree[node].end(),val)-mtree[node].begin();
+	int mid=(start+end)/2;
+	return mquery(node*2,start,mid,left,right,val)+mquery(node*2+1,mid+1,end,left,right,val);
+}
+
+
+int main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	cin&gt;&gt;N;
+	mtree.resize(4*N+1);
+	arr.resize(N+1);
+	for(int i=1;i&lt;=N;i++) cin&gt;&gt;arr[i];
+	minit(1,1,N);
+	for(int k=1;k&lt;N;k++) {
+		int sol=0;
+		for(int i=1;2+(i-1)*k&lt;=N;i++) sol+=mquery(1,1,N,2+(i-1)*k,1+i*k&gt;N?N:1+i*k,arr[i]);
+		cout&lt;&lt;sol&lt;&lt;" ";
+	}
+}</code></pre>
+
+
+<p data-ke-size="size16">뜬금없이 오랜만에 수학 공부를 하게 됐지만 괜찮은 경험이었던 거 같다.</p>

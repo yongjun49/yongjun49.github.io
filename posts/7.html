@@ -1,0 +1,137 @@
+<p data-ke-size="size16"><a href="https://www.acmicpc.net/problem/14417" target="_blank" rel="noopener&nbsp;noreferrer">https://www.acmicpc.net/problem/14417</a></p>
+
+<p data-ke-size="size16">쿼리에서 체크해야 될 펠린드롬의 조건은 다음과 같다</p>
+<p data-ke-size="size16">① S의 index번째에서 시작할 것</p>
+<p data-ke-size="size16">② 길이가 적어도 len일 것</p>
+
+<p data-ke-size="size16">쿼리에서 입력받는 index를 i, 길이를 L이라고 할 때&nbsp;</p>
+
+<p data-ke-size="size16">조건 ①은 i&lt;=k인 인덱스 k중에서 최장 펠린드롬이 자신을 포함하고 있는 것의 개수를 세면 된다.</p>
+<p data-ke-size="size16">조건 ②는 위의 조건을 만족하는 인덱스 k가 (i+L-1)&lt;=k여야 한다는 뜻이다.</p>
+
+<p data-ke-size="size16">문제의 예시 입력으로 해결 방법을 알아보자 아래 표의 첫 번째 줄은 인덱스, 두 번째는 인덱스에 해당하는 문자, 세 번째는 해당 인덱스를 중심으로 하는 최장 펠린드롬의 반지름이다. (여기서는 펠린드롬의 반지름을 (전체 길이+1)/2이라고 하자)</p>
+<table style="border-collapse: collapse; width: 100%;" border="1" data-ke-align="alignLeft">
+<tbody>
+<tr>
+<td style="width: 20%; text-align: center;">1</td>
+<td style="width: 20%; text-align: center;">2</td>
+<td style="width: 20%; text-align: center;">3</td>
+<td style="width: 20%; text-align: center;">4</td>
+<td style="width: 20%; text-align: center;">5</td>
+</tr>
+<tr>
+<td style="width: 20%; text-align: center;">a</td>
+<td style="width: 20%; text-align: center;">b</td>
+<td style="width: 20%; text-align: center;">a</td>
+<td style="width: 20%; text-align: center;">b</td>
+<td style="width: 20%; text-align: center;">a</td>
+</tr>
+<tr>
+<td style="width: 20%; text-align: center;">1</td>
+<td style="width: 20%; text-align: center;">2</td>
+<td style="width: 20%; text-align: center;">3</td>
+<td style="width: 20%; text-align: center;">2</td>
+<td style="width: 20%; text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+
+<p data-ke-size="size16">i와 k의 차이가 1커질 때마다 요구되는 k의 반지름 길이가 1이 늘어나므로 이를 사전에 처리하기 위해 각각의 반지름에 인덱스만큼 빼주면 표는 다음과 같이 된다.</p>
+<table style="color: #333333; text-align: start; border-collapse: collapse; width: 100%;" border="1" data-ke-align="alignLeft">
+<tbody>
+<tr>
+<td style="width: 20%; text-align: center;">1</td>
+<td style="width: 20%; text-align: center;">2</td>
+<td style="width: 20%; text-align: center;">3</td>
+<td style="width: 20%; text-align: center;">4</td>
+<td style="width: 20%; text-align: center;">5</td>
+</tr>
+<tr>
+<td style="width: 20%; text-align: center;">a</td>
+<td style="width: 20%; text-align: center;">b</td>
+<td style="width: 20%; text-align: center;">a</td>
+<td style="width: 20%; text-align: center;">b</td>
+<td style="width: 20%; text-align: center;">a</td>
+</tr>
+<tr>
+<td style="width: 20%; text-align: center;">0</td>
+<td style="width: 20%; text-align: center;">0</td>
+<td style="width: 20%; text-align: center;">0</td>
+<td style="width: 20%; text-align: center;">-2</td>
+<td style="width: 20%; text-align: center;">-4</td>
+</tr>
+</tbody>
+</table>
+
+<p data-ke-size="size16">표를 다시 살펴보면 각 값들이 -i보다 크다면 해당 인덱스의 반지름이 i에 닿는다는 것을 알 수 있다.</p>
+
+<p data-ke-size="size16">따라서 최종적으로 우리가 구해야 될 것은 (i+L-1)&lt;=k인 인덱스 k중에서 값이 -i보다 큰 것을 개수이다.</p>
+<p data-ke-size="size16">문자열의 길이가 최대 10만이고 쿼리의 수도 10만이므로 각각의 쿼리를 O(logN)에 처리해야 되는데 쿼리에 업데이트가 없으므로 머지 소트 트리를 사용하기 매우 좋은 상황이다.</p>
+
+<p data-ke-size="size16">추가로 문자열의 길이가 최대 10만이므로 각 인덱스의 최장 펠린드롬을 구할 때 매내처 알고리즘을 사용해야 된다.</p>
+
+<p data-ke-size="size16">매내처 알고리즘에 대한 간단한 설명은 아래에 존재한다.</p>
+<p data-ke-size="size16"><a href="https://4luv1015.tistory.com/6" target="_blank" rel="noopener&nbsp;noreferrer">https://4luv1015.tistory.com/6</a></p>
+
+
+<p data-ke-size="size16">AC code</p>
+<pre id="code_1707033778390" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include &lt;bits/stdc++.h&gt;
+
+using namespace std;
+int arr[200001],s2[200001],p,r,N,M,t1,t2;
+vector&lt;vector&lt;int&gt;&gt; tree;
+
+vector&lt;int&gt; &amp;init(int node,int start,int end)
+{
+	if(start==end) return tree[node]={arr[start]};
+	int mid=(start+end)/2;
+	vector&lt;int&gt; &amp;left=init(node*2,start,mid),&amp;right=init(node*2+1,mid+1,end);
+	tree[node].resize(left.size()+right.size());
+	merge(left.begin(),left.end(),right.begin(),right.end(),tree[node].begin());
+	return tree[node];
+}
+
+int query(int node,int start,int end,int left,int right,int val)
+{
+	if(right&lt;start||left&gt;end)return 0;
+	if(left&lt;=start&amp;&amp;right&gt;=end)return tree[node].size()-(upper_bound(tree[node].begin(),tree[node].end(),val)-tree[node].begin());
+	int mid=(start+end)/2;
+	return query(node*2,start,mid,left,right,val)+query(node*2+1,mid+1,end,left,right,val);
+}
+
+int main()
+{
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	string s1;
+	cin&gt;&gt;s1;
+	int len=s1.length();
+	for(int i=0;i&lt;len;i++) s2[2*i+1]=s1[i];
+	for(int i=0;i&lt;2*len+1;i++) {
+		if(i&lt;=r) arr[i]=min(r-i,arr[2*p-i]);
+		while(s2[i-arr[i]-1]==s2[i+arr[i]+1]&amp;&amp;i-arr[i]-1&gt;=0&amp;&amp;i+arr[i]+1&lt;2*len+1) arr[i]++;
+		if(i+arr[i]&gt;r) {
+			r=i+arr[i];
+			p=i;
+		}
+	}
+	for(int i=1;i&lt;2*len;i+=2) {
+		arr[i]=(1+arr[i])/2-((i+1)/2);
+		arr[i+1]=arr[i+1]/2-((i+1)/2);
+	}
+	N=2*len-1;
+	tree.resize(4*N+1);
+	init(1,1,N);
+	cin&gt;&gt;M;
+	while(M--)
+	{
+		cin&gt;&gt;t1&gt;&gt;t2;
+		t1++;
+		int tmp=query(1,1,N,t2?(t1*2+t2-2):(t1*2-1),N,-t1);
+		if(!t2)tmp++;
+		cout&lt;&lt;tmp&lt;&lt;"\n";
+	}
+}</code></pre>
+
+<p data-ke-size="size16">매내처 알고리즘의 특성상 원본 문자열을 변형시켜야 되다 보니 쿼리를 처리에서 계산이 조금 난잡해졌다.</p>
+<p data-ke-size="size16">또한 len이 0인 경우(len이 1일때의 정답+1이 정답)가 존재하다보니 추가로 예외 처리를 해야됐다.</p>

@@ -1,0 +1,140 @@
+<p data-ke-size="size16"><a href="https://www.acmicpc.net/problem/6300" target="_blank" rel="noopener&nbsp;noreferrer">https://www.acmicpc.net/problem/6300</a></p>
+
+<p data-ke-size="size16">구현 + 아호 코라식</p>
+
+<p data-ke-size="size16">아호 코라식 알고리즘에 대해서 알고 있어야 풀 수 있고 혹시 모른다면 kmp와 트라이를 먼저 배우는 것을 추천한다. 아호 코라식은 kmp와 트라이를 합친 알고리즘이기 때문이다</p>
+
+<p data-ke-size="size16">특별히 아호 코라식에 다른 알고리즘 추가됐거나 하지는 않지만 8가지 방향을 모두 확인해야 되고 그 위치와 방향의 종류까지 기록해야 되기 때문에 상당히 까다롭다.</p>
+
+<p data-ke-size="size16">코드가 너무 길고 복잡해지는 것을 방지하기 위해 dx와 dy 배열로 8가지 방향을, pdx오 pdy 배열로 탐색 위치를 옮기는 방향을, psx와 psy배열로 탐색의 시작점을 반복문으로 처리할 수 있게 했다.</p>
+
+<p data-ke-size="size16">check배열은 특정 방향에서는 쓸모 없는 탐색을 줄이기 위해 만들었다.</p>
+
+<p data-ke-size="size16">AC code</p>
+<pre id="code_1707106767200" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+vector&lt;string&gt; board,words;
+vector&lt;int&gt; len;
+vector&lt;vector&lt;vector&lt;int&gt;&gt;&gt; sol;
+int L,C,W;
+int dy[]={-1,-1,0,1,1,1,0,-1},dx[]={0,1,1,1,0,-1,-1,-1};
+int check[][4]={{0,0,1,0},{0,0,1,1},{0,0,0,1},{1,0,0,1},{1,0,0,0},{1,1,0,0},{0,1,0,0},{0,1,1,0}};
+int pdx[]={1,0,1,0};
+int pdy[]={0,1,0,1};
+int psx[]={0,1,0,0};
+int psy[]={0,0,1,0};
+
+bool isOk(int yy,int xx) {
+	if(yy&gt;=0&amp;&amp;yy&lt;L&amp;&amp;xx&gt;=0&amp;&amp;xx&lt;C) return true;
+	else return false;
+}
+
+struct trie
+{
+    bool isFinish;
+    unordered_map&lt;char,trie*&gt; next;
+    vector&lt;char&gt; v;
+    trie* fail;
+    int word;
+    
+	trie() {
+		fail=nullptr;
+		isFinish=false;
+	}
+	
+	~trie() {
+		for(auto i:v) delete(next[i]);
+	}
+	
+	void insert(string &amp;str,int idx,int num) {
+	    if(str[idx]=='\0') {
+	    	word=num;
+	        isFinish=1;
+	        return;
+	    } 
+	    if(next[str[idx]]==nullptr) {
+	        next[str[idx]]=new trie;
+	        v.push_back(str[idx]);
+	    }
+	    next[str[idx]]-&gt;insert(str,idx+1,num);
+	}
+	
+	void init() {
+	    queue&lt;trie*&gt; q;
+	    q.push(this);
+	    while(!q.empty())
+	    {
+	        trie* cur=q.front();
+	        q.pop();
+	        for(auto i:cur-&gt;v) {
+	            trie* next=cur-&gt;next[i];
+	            if(cur==this) next-&gt;fail=this;
+	            else {
+	                trie* failure=cur-&gt;fail;
+	                while(failure!=this&amp;&amp;failure-&gt;next[i]==nullptr)failure=failure-&gt;fail;
+	                if(failure-&gt;next[i]!=nullptr)failure=failure-&gt;next[i];
+	                next-&gt;fail=failure; 
+	            }
+	            if(next-&gt;fail-&gt;isFinish) {
+	            	next-&gt;isFinish=true; 
+	            	next-&gt;word=next-&gt;fail-&gt;word;
+				}  
+	            q.push(next);
+	        }
+	    }
+	}
+	
+	void kmp() {
+	    for(int i=0;i&lt;8;i++) {
+	    	for(int k=0;k&lt;4;k++) {
+	    		int sy=0,sx=0;
+	    		if(psy[k])sy=L-1;
+	    		if(psx[k])sx=C-1;
+	    		if(check[i][k]) for(;isOk(sy,sx);sx+=pdx[k],sy+=pdy[k]) {
+		    		trie* cur=this;
+		    		for(int cy=sy,cx=sx;isOk(cy,cx);cy+=dy[i],cx+=dx[i]) {
+		    			char now=board[cy][cx];
+		    			while(cur!=this&amp;&amp;cur-&gt;next[now]==nullptr) cur=cur-&gt;fail;
+				        if(cur-&gt;next[now]!=nullptr) cur=cur-&gt;next[now];
+				        if(cur-&gt;isFinish) {
+				        	sol[cur-&gt;word].push_back({cy-dy[i]*(len[cur-&gt;word]-1),cx-dx[i]*(len[cur-&gt;word]-1),i});
+						}
+					}
+				}
+			}
+		}
+	}
+	
+};
+
+int main()
+{
+	cin.tie(0);
+	ios::sync_with_stdio(0);
+    cin&gt;&gt;L&gt;&gt;C&gt;&gt;W;
+    trie* myTrie=new trie;
+    board=vector&lt;string&gt;(L);
+    words=vector&lt;string&gt;(W);
+    len=vector&lt;int&gt;(W);
+    sol=vector&lt;vector&lt;vector&lt;int&gt;&gt;&gt;(W);
+    for(int i=0;i&lt;L;i++) cin&gt;&gt;board[i];
+	for(int i=0;i&lt;W;i++) {
+    	cin&gt;&gt;words[i];
+    	len[i]=words[i].length();
+    	myTrie-&gt;insert(words[i],0,i);
+	}
+	myTrie-&gt;init();
+	myTrie-&gt;kmp();
+	for(auto i:sol) {
+		vector&lt;int&gt; v(3,1001);
+		for(auto k:i) {
+			if(v[0]&gt;k[0]) v=k;
+			else if(v[0]==k[0]&amp;&amp;v[1]&gt;k[1]) v=k;
+			else if(v[1]==k[1]&amp;&amp;v[2]&gt;k[2]) v=k;
+		}
+		cout&lt;&lt;v[0]&lt;&lt;" "&lt;&lt;v[1]&lt;&lt;" "&lt;&lt;(char)((int)'A'+v[2])&lt;&lt;"\n";
+	}
+}</code></pre>
+
+
+<p data-ke-size="size16">오랜만에 풀어본 복잡한 구현 문제라 그런지&nbsp; 꽤 재미있게 풀었다</p>

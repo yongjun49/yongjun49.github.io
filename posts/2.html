@@ -1,0 +1,45 @@
+<p data-ke-size="size16">평소와 다름없이 stl로 알고리즘 문제를 풀다가 문득 궁금증이 생겼다.</p>
+<blockquote data-ke-style="style2"><span style="font-family: 'Noto Serif KR';">stl은 queue&lt;int&gt;, vector&lt;string&gt; 등등과 같이 어떤 자료형이든 사용할 수 있게 일반화되어 있는데 어떻게 이런 것이 가능할까?</span></blockquote>
+
+<p data-ke-size="size16">언뜻 보기에 자바의 제네릭과 같은 기능을 하고 있었기에 찾아보니 c++에도 제네릭과 비슷한 template라는 것이 존재했다.</p>
+<p data-ke-size="size16">아래는 template의 구조체와 함수 각각에서의 사용 예시이다.</p>
+<pre id="code_1707004890747" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+
+template&lt;typename T&gt; struct s {
+	T val;
+}; //구조체에서의 사용
+
+template&lt;typename T&gt; T mySum(T a,T b) {
+	return a+b;
+} // 함수에서의 사용
+
+int main() {
+	
+	s&lt;int&gt; s1={3};
+	cout&lt;&lt;s1.val&lt;&lt;"\n";
+	//출력: 3  
+	
+	s&lt;string&gt; s2={"abc"};
+	cout&lt;&lt;s2.val&lt;&lt;"\n";
+	//출력: abc  
+	
+	int a=3,b=5;
+	double c=1.2,d=3.6;
+	
+	cout&lt;&lt;mySum(a,b)&lt;&lt;"\n";
+	//출력: 8
+	
+	cout&lt;&lt;mySum(c,d)&lt;&lt;"\n";
+	//출력: 4.8  
+}</code></pre>
+
+<p data-ke-size="size16">또한 아래처럼 선언하여 하나의 함수나 구조체에 여러 타입을 두는 것도 가능하다.</p>
+<pre id="code_1707005017679" class="cpp" data-ke-language="cpp" data-ke-type="codeblock"><code>template&lt;typename T1,typename T2&gt; struct s {
+	T1 val1;
+	T2 val2;
+};</code></pre>
+
+<p data-ke-size="size16">이런식으로 데이터와 무관한 코드를 작성하는 것을 일반화 프로그래밍이라고 한다.</p>
+
+<p data-ke-size="size16">이쯤 공부하다 보니 일반화 프로그래밍으로 직접 자료구조를 만들어 보고 싶다는 생각이 들어 세그먼트 트리를 일반화 프로그래밍으로 만들어보기로 했다.</p>
